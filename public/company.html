@@ -163,7 +163,7 @@ if(!list.length){document.getElementById('studentsContent').innerHTML='<div clas
 var h='<table><thead><tr><th>姓名</th><th>学号</th><th>专业</th><th>班级</th><th>岗位</th><th>实习时间</th><th>操作</th></tr></thead><tbody>';
 list.forEach(function(s){
 h+='<tr><td>'+esc(s.name)+'</td><td>'+esc(s.student_id)+'</td><td>'+esc(s.major)+'</td><td>'+esc(s.class)+'</td><td>'+esc(s.position)+'</td><td>'+esc(s.start_date)+'至'+esc(s.end_date)+'</td>';
-h+='<td><button class="btn btn-primary btn-sm" onclick="openEval('+s.id+',''+esc(s.name)+'')">评价</button></td></tr>';
+h+='<td><button class="btn btn-primary btn-sm" onclick="openEval('+s.id+',\''+esc(s.name)+'\')">璇勪环</button></td></tr>';
 });
 h+='</tbody></table>';document.getElementById('studentsContent').innerHTML=h;
 }
