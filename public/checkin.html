@@ -1,0 +1,453 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 实习打卡</title>
+    <style>
+        :root{--primary-color:#c6000b;--primary-hover:#ce120b;--primary-dark:#e60012;--white:#ffffff;--black:#000000;--neutral-black:#333333;--neutral-gray-dark:#666666;--neutral-gray-medium:#999999;--neutral-gray-light:#f6f6f6;--disabled-gray:#b3b3b3;--border-radius-sm:0.22rem;--border-radius-md:0.27rem;--border-radius-lg:0.4rem;--box-shadow:0px 0px 16px rgba(0,0,0,0.13);--transition:All 0.3s ease-in-out}
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--neutral-black);background-color:var(--neutral-gray-light)}
+        .checkin-container{display:flex;flex-direction:column;min-height:100vh;background-color:var(--white)}
+        .checkin-header{padding:12px 16px;border-bottom:1px solid var(--neutral-gray-light);display:flex;align-items:center;background-color:var(--white)}
+        .checkin-header h1{font-size:16px;font-weight:500;color:var(--neutral-black);flex:1;text-align:center}
+        .back-btn{padding:6px 12px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);background-color:var(--white);color:var(--neutral-black);cursor:pointer;font-size:14px;transition:var(--transition)}
+        .back-btn:hover{border-color:var(--primary-color);color:var(--primary-color)}
+        .checkin-layout{display:flex;flex:1;overflow:hidden}
+        .calendar-sidebar{width:280px;min-width:280px;border-right:1px solid var(--neutral-gray-light);padding:12px;overflow-y:auto;background-color:var(--white);display:flex;flex-direction:column;gap:8px}
+        .calendar-sidebar .calendar-toggle-btn{display:none;width:100%;padding:8px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);background:var(--white);cursor:pointer;font-size:13px;color:var(--neutral-gray-dark);transition:var(--transition)}
+        .calendar-sidebar .calendar-toggle-btn:hover{border-color:var(--primary-color);color:var(--primary-color)}
+        .calendar-box{background:var(--neutral-gray-light);border-radius:var(--border-radius-md);padding:8px;font-size:12px}
+        .calendar-box .calendar-year-month{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+        .calendar-box .calendar-month-label{font-weight:600;font-size:13px;color:var(--neutral-black)}
+        .calendar-box .calendar-nav{display:flex;gap:2px}
+        .calendar-box .calendar-nav button{width:24px;height:24px;border:none;border-radius:50%;background:var(--white);cursor:pointer;font-size:11px;color:var(--neutral-gray-dark);display:flex;align-items:center;justify-content:center;transition:var(--transition)}
+        .calendar-box .calendar-nav button:hover{background:var(--primary-color);color:var(--white)}
+        .calendar-box .calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-weight:500;color:var(--neutral-gray-medium);margin-bottom:2px;font-size:10px}
+        .calendar-box .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+        .calendar-box .calendar-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;font-size:11px;position:relative;transition:var(--transition);color:var(--neutral-black)}
+        .calendar-box .calendar-day:hover{background:rgba(198,0,11,0.1)}
+        .calendar-box .calendar-day.other-month{color:var(--disabled-gray);cursor:default}
+        .calendar-box .calendar-day.today{border:1.5px solid var(--primary-color);font-weight:700}
+        .calendar-box .calendar-day.checked{background:var(--primary-color);color:var(--white);font-weight:600}
+        .calendar-box .calendar-day.checked.today{border-color:var(--primary-dark)}
+        .calendar-box .calendar-day.selected{box-shadow:0 0 0 2px var(--primary-color);background:var(--primary-color);color:var(--white)}
+        .calendar-filter-info{font-size:11px;color:var(--primary-color);text-align:center;display:none}
+        .calendar-filter-info .clear-filter{cursor:pointer;text-decoration:underline;color:var(--neutral-gray-medium);margin-left:4px}
+        .calendar-legend{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--neutral-gray-medium);justify-content:center}
+        .calendar-dot{width:7px;height:7px;border-radius:50%;background-color:var(--primary-color);display:inline-block}
+        .messages-area{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column}
+        .messages-area .empty-hint{text-align:center;color:var(--neutral-gray-medium);padding:60px 0;font-size:14px}
+        .message-item{display:flex;margin-bottom:20px;align-items:flex-start}
+        .avatar{width:40px;height:40px;border-radius:50%;background-color:var(--neutral-gray-light);display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0;overflow:hidden}
+        .avatar img{width:100%;height:100%;object-fit:cover}
+        .message-content{flex:1;background-color:var(--neutral-gray-light);border-radius:var(--border-radius-md);padding:12px;max-width:70%}
+        .message-text{font-size:14px;line-height:1.4;margin-bottom:8px}
+        .message-image{max-width:100%;max-height:300px;border-radius:8px;margin-top:8px;display:block;object-fit:contain;border:1px solid #e0e0e0;box-shadow:0 2px 8px rgba(0,0,0,0.1);transition:transform 0.2s ease,box-shadow 0.2s ease;cursor:pointer;background-color:#fafafa}
+        .message-image:hover{transform:scale(1.02);box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+        .message-images-container{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+        .message-images-container .message-image{max-width:calc(50% - 4px);margin-top:0}
+        @media(max-width:480px){.message-images-container .message-image{max-width:100%}}
+        .image-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,0.85);z-index:1000;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+        .image-modal.active{display:flex}
+        .image-modal-content{max-width:90%;max-height:90%;object-fit:contain;border-radius:8px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+        .image-modal-close{position:absolute;top:20px;right:30px;font-size:40px;color:white;cursor:pointer;transition:transform 0.2s,opacity 0.2s;line-height:1;text-shadow:0 2px 4px rgba(0,0,0,0.5)}
+        .image-modal-close:hover{transform:scale(1.1);opacity:0.8}
+        .message-time{font-size:12px;color:var(--neutral-gray-medium);margin-top:4px}
+        .comments-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--disabled-gray)}
+        .comments-title{font-size:13px;font-weight:500;color:var(--neutral-gray-dark);margin-bottom:8px}
+        .comment-item{background-color:rgba(198,0,11,0.05);border-radius:6px;padding:10px;margin-bottom:8px;border-left:3px solid var(--primary-color)}
+        .comment-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+        .comment-author{font-size:13px;font-weight:600;color:var(--primary-color)}
+        .comment-time{font-size:11px;color:var(--neutral-gray-medium)}
+        .comment-text{font-size:13px;color:var(--neutral-black);line-height:1.5}
+        .input-area{padding:16px;border-top:1px solid var(--neutral-gray-light);background-color:var(--white)}
+        .input-container{display:flex;align-items:flex-end}
+        .text-input-wrapper{flex:1;position:relative}
+        .text-input{width:100%;min-height:48px;max-height:120px;padding:12px 60px 12px 12px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-md);font-size:14px;resize:none;outline:none;transition:var(--transition)}
+        .text-input:focus{border-color:var(--primary-color);box-shadow:0 0 0 2px rgba(198,0,11,0.1)}
+        .upload-btn{position:absolute;right:60px;bottom:8px;padding:4px 12px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);background-color:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:var(--transition);font-size:12px}
+        .upload-btn:hover{border-color:var(--primary-color);color:var(--primary-color)}
+        .upload-btn input[type=file]{display:none}
+        .send-btn{position:absolute;right:8px;bottom:8px;padding:6px 16px;background-color:var(--primary-color);color:var(--white);border:none;border-radius:var(--border-radius-sm);cursor:pointer;font-size:13px;transition:var(--transition)}
+        .send-btn:hover{background-color:var(--primary-hover)}
+        .send-btn.loading{opacity:0.6;cursor:not-allowed}
+        .image-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+        .preview-item{position:relative;width:60px;height:60px;border-radius:4px;overflow:hidden;border:1px solid var(--disabled-gray)}
+        .preview-item img{width:100%;height:100%;object-fit:cover}
+        .preview-remove{position:absolute;top:0;right:0;width:20px;height:20px;background:rgba(0,0,0,0.6);color:var(--white);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:12px;border-radius:0 4px 0 4px}
+        .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:var(--neutral-black);color:var(--white);padding:10px 24px;border-radius:var(--border-radius-md);font-size:14px;z-index:2000;opacity:0;transition:opacity 0.3s;pointer-events:none}
+        .toast.show{opacity:1}
+        @media(max-width:768px){
+            .calendar-sidebar{width:100%;min-width:100%;border-right:none;border-bottom:1px solid var(--neutral-gray-light);padding:8px;max-height:none}
+            .calendar-sidebar .calendar-toggle-btn{display:block}
+            .calendar-sidebar .calendar-box,.calendar-sidebar .calendar-filter-info,.calendar-sidebar .calendar-legend{display:none}
+            .calendar-sidebar.expanded .calendar-box,.calendar-sidebar.expanded .calendar-filter-info,.calendar-sidebar.expanded .calendar-legend{display:block}
+            .checkin-layout{flex-direction:column}
+            .messages-area{padding:12px}
+        }
+    </style>
+</head>
+<body>
+<div class="checkin-container">
+    <div class="checkin-header">
+        <button class="back-btn" id="backBtn">← 返回</button>
+        <h1>实习打卡</h1>
+        <div style="width:60px"></div>
+    </div>
+    <div class="checkin-layout">
+        <div class="calendar-sidebar" id="calendarSidebar">
+            <button class="calendar-toggle-btn" id="calendarToggleBtn">
+                <span class="cal-icon">📅</span> 日历
+            </button>
+            <div class="calendar-box" id="calendarBox"></div>
+            <div class="calendar-filter-info" id="calendarFilterInfo">
+                筛选: <span id="filterDateText"></span>
+                <span class="clear-filter" id="clearFilterBtn">清除</span>
+            </div>
+            <div class="calendar-legend"><span class="calendar-dot"></span> 已打卡</div>
+        </div>
+        <div class="messages-area" id="messagesArea">
+            <div class="empty-hint">加载中...</div>
+        </div>
+    </div>
+    <div class="input-area">
+        <div class="input-container">
+            <div class="text-input-wrapper">
+                <textarea class="text-input" id="checkinText" placeholder="记录今天的实习情况..."></textarea>
+                <label class="upload-btn">
+                    <input type="file" id="imageUpload" accept="image/*" multiple>
+                    <span>选择图片</span>
+                </label>
+                <button class="send-btn" id="sendBtn">发送</button>
+            </div>
+        </div>
+        <div class="image-preview" id="imagePreview"></div>
+    </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="image-modal" id="imageModal">
+    <span class="image-modal-close" id="imageModalClose">&times;</span>
+    <img class="image-modal-content" id="imageModalContent" alt="图片预览">
+</div>
+<script src="js/session-manager.js"></script>
+<script src="js/image-utils.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    if (!SessionManager.init()) { return; }
+    var checkinText = document.getElementById('checkinText');
+    var imageUpload = document.getElementById('imageUpload');
+    var imagePreview = document.getElementById('imagePreview');
+    var messagesArea = document.getElementById('messagesArea');
+    var toast = document.getElementById('toast');
+    var sendBtn = document.getElementById('sendBtn');
+    var backBtn = document.getElementById('backBtn');
+    var imageModal = document.getElementById('imageModal');
+    var imageModalContent = document.getElementById('imageModalContent');
+    var imageModalClose = document.getElementById('imageModalClose');
+    var calendarBox = document.getElementById('calendarBox');
+    var calendarSidebar = document.getElementById('calendarSidebar');
+    var calendarToggleBtn = document.getElementById('calendarToggleBtn');
+
+    function initImageModal() {
+        imageModalClose.addEventListener('click', closeImageModal);
+        imageModal.addEventListener('click', function (e) { if (e.target === imageModal) closeImageModal(); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && imageModal.classList.contains('active')) closeImageModal(); });
+    }
+    function openImageModal(src) { imageModalContent.src = src; imageModal.classList.add('active'); document.body.style.overflow = 'hidden'; }
+    function closeImageModal() { imageModal.classList.remove('active'); document.body.style.overflow = ''; }
+    messagesArea.addEventListener('click', function (e) { if (e.target.classList.contains('message-image') && !e.target.classList.contains('error')) { var s = e.target.src || e.target.dataset.src; if (s) openImageModal(s); } });
+
+    var userInfo = SessionManager.getUserInfo();
+    var userGender = 'male';
+    var userAvatar = null;
+    if (userInfo) {
+        userAvatar = userInfo.avatar;
+        if (userInfo.phone) { var ld = parseInt(userInfo.phone.charAt(userInfo.phone.length - 1)); userGender = ld % 2 === 0 ? 'female' : 'male'; }
+    }
+    function fixImageUrl(url) {
+        if (!url) return '';
+        if (url.startsWith('http://') || url.startsWith('https://')) return url;
+        if (url.startsWith('/')) return url;
+        if (url.startsWith('public/')) return '/' + url.substring(7);
+        if (url.startsWith('uploads/')) return '/' + url;
+        return '/' + url;
+    }
+    var getAvatarPath = function(checkinAvatar) {
+        if (checkinAvatar) return fixImageUrl(checkinAvatar);
+        if (userAvatar) return fixImageUrl(userAvatar);
+        return userGender === 'female' ? 'avatar_girl.png' : 'avatar_boy.png';
+    };
+
+    var selectedImages = [];
+    imageUpload.addEventListener('change', function (e) {
+        var files = e.target.files;
+        if (files.length > 0) {
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+                if (!file.type.startsWith('image/')) { showToast("文件 '" + file.name + "' 不是图片文件"); continue; }
+                if (file.size > 5 * 1024 * 1024) { showToast("图片 '" + file.name + "' 大小超过5MB限制"); continue; }
+                if (selectedImages.length >= 10) { showToast('最多只能上传10张图片'); break; }
+                var reader = new FileReader();
+                reader.onload = function (ev) { selectedImages.push(file); addImagePreview(ev.target.result, selectedImages.length - 1); };
+                reader.readAsDataURL(file);
+            }
+        }
+        imageUpload.value = '';
+    });
+    function addImagePreview(src, index) {
+        var item = document.createElement('div'); item.className = 'preview-item';
+        item.innerHTML = '<img src="' + src + '" alt="预览图片"><div class="preview-remove" data-index="' + index + '">×</div>';
+        imagePreview.appendChild(item);
+        item.querySelector('.preview-remove').addEventListener('click', function () { selectedImages.splice(parseInt(this.getAttribute('data-index')), 1); updateImagePreviews(); });
+    }
+    function updateImagePreviews() { imagePreview.innerHTML = ''; selectedImages.forEach(function(file, i) { var r = new FileReader(); r.onload = function (ev) { addImagePreview(ev.target.result, i); }; r.readAsDataURL(file); }); }
+    function showToast(message) { toast.textContent = message; toast.classList.add('show'); setTimeout(function() { toast.classList.remove('show'); }, 2000); }
+
+    async function publishCheckin() {
+        var text = checkinText.value.trim();
+        if (!text && selectedImages.length === 0) { showToast('请输入打卡内容或上传图片'); return; }
+        sendBtn.classList.add('loading'); sendBtn.disabled = true;
+        var lat = 28.2278; var lng = 112.9388; var addr = '长沙市三一工业园';
+        var fd = new FormData();
+        fd.append('latitude', lat); fd.append('longitude', lng); fd.append('address', addr); fd.append('content', text);
+        selectedImages.forEach(function(file) { fd.append('images', file, file.name); });
+        try {
+            var resp = await fetch('/api/students/checkin', { method: 'POST', headers: { 'Authorization': 'Bearer ' + SessionManager.getToken() }, body: fd });
+            var data = await resp.json();
+            if (data.code === 200) {
+                var cd = { content: text, images: (data.data.images || []).map(function(p) { var fp = fixImageUrl(p); return { imagePath: fp }; }), checkinTime: data.data.checkinTime, checkinId: data.data.checkinId, avatar: userAvatar, comments: [] };
+                addCheckinMessage(cd);
+                checkinText.value = ''; selectedImages = []; imagePreview.innerHTML = '';
+                showToast('打卡发布成功');
+            } else { showToast('打卡失败：' + (data.error || '未知错误')); }
+        } catch (err) { showToast('网络错误，请稍后重试'); console.error(err); }
+        finally { sendBtn.classList.remove('loading'); sendBtn.disabled = false; }
+    }
+    sendBtn.addEventListener('click', publishCheckin);
+    checkinText.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); publishCheckin(); } });
+    backBtn.addEventListener('click', function () { window.location.href = '/student.html'; });
+
+    function formatTimestamp(ts) {
+        if (!ts) return '';
+        try {
+            var d;
+            if (typeof ts === 'string') d = new Date(ts);
+            else if (typeof ts === 'number') d = new Date(ts);
+            else d = ts;
+            if (isNaN(d.getTime())) return new Date().toLocaleString('zh-CN');
+            return d.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } catch(e) { return String(ts); }
+    }
+    function escapeHtml(str) { if (!str) return ''; return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+    function renderCheckinCard(checkin) {
+        var avatarPath = getAvatarPath(checkin.avatar);
+        var imagesHtml = '';
+        if (checkin.images && checkin.images.length > 0) {
+            imagesHtml = checkin.images.map(function(img) {
+                var p = typeof img === 'string' ? img : (img.imagePath || img.image_path || '');
+                return '<img class="message-image" src="' + fixImageUrl(p) + '" alt="打卡图片" loading="lazy">';
+            }).join('');
+        }
+        var comments = checkin.comments || [];
+        var commentsHtml = comments.length > 0
+            ? comments.map(function(com) {
+                return '<div class="comment-item"><div class="comment-header"><span class="comment-author">' + escapeHtml(com.authorName || com.author_name || '教师') + '</span><span class="comment-time">' + formatTimestamp(com.createdAt || com.created_at) + '</span></div><div class="comment-text">' + escapeHtml(com.commentText || com.comment_text) + '</div></div>';
+            }).join('')
+            : '<div style="color:var(--neutral-gray-medium);font-size:14px;">暂无评论</div>';
+        return '<div class="message-item"><div class="avatar"><img src="' + avatarPath + '" alt="用户头像"></div><div class="message-content">' + ((checkin.content || checkin.text) ? '<div class="message-text">' + escapeHtml(checkin.content || checkin.text) + '</div>' : '') + (imagesHtml ? '<div class="message-images-container">' + imagesHtml + '</div>' : '') + '<div class="message-time">' + formatTimestamp(checkin.checkinTime || checkin.checkin_time) + '</div><div class="comments-section"><div class="comments-title">💬 教师评论</div>' + commentsHtml + '</div></div></div>';
+    }
+
+    function addCheckinMessage(data) {
+        allCheckinData.push(data);
+        var hintEl = messagesArea.querySelector('.empty-hint');
+        if (hintEl) hintEl.remove();
+        var html = renderCheckinCard(data);
+        messagesArea.insertAdjacentHTML('beforeend', html);
+        messagesArea.scrollTop = messagesArea.scrollHeight;
+        updateCalendar();
+    }
+
+    // ===== Calendar =====
+    var calendarYear, calendarMonth;
+    var allCheckinData = [];
+    var filteredDate = null;
+
+    if (calendarToggleBtn) {
+        calendarToggleBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            calendarSidebar.classList.toggle('expanded');
+        });
+    }
+
+    calendarBox.addEventListener('click', function(e) {
+        var dayEl = e.target.closest('.calendar-day');
+        if (!dayEl) return;
+        var ds = dayEl.getAttribute('data-date');
+        if (!ds || dayEl.classList.contains('other-month')) return;
+        selectDate(ds);
+    });
+
+    document.getElementById('clearFilterBtn').addEventListener('click', function() {
+        filteredDate = null;
+        document.getElementById('calendarFilterInfo').style.display = 'none';
+        buildCalendar(calendarYear, calendarMonth);
+        showAllMessages();
+    });
+
+    function buildCalendar(year, month) {
+        calendarYear = year; calendarMonth = month;
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var firstDay = new Date(year, month, 1);
+        var lastDay = new Date(year, month + 1, 0);
+        var startDow = firstDay.getDay();
+        var dim = lastDay.getDate();
+        var prevLast = new Date(year, month, 0).getDate();
+        var wl = ['日','一','二','三','四','五','六'];
+        var mn = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+        var html = '<div class="calendar-year-month">';
+        html += '<span class="calendar-month-label">' + year + '年 ' + mn[month] + '</span>';
+        html += '<div class="calendar-nav"><button onclick="navigateMonth(-1)" title="上月">◀</button><button onclick="goToToday()" title="今天">●</button><button onclick="navigateMonth(1)" title="下月">▶</button></div></div>';
+        html += '<div class="calendar-weekdays">';
+        for (var w = 0; w < 7; w++) html += '<span>' + wl[w] + '</span>';
+        html += '</div><div class="calendar-grid">';
+        for (var i = startDow - 1; i >= 0; i--) html += '<div class="calendar-day other-month">' + (prevLast - i) + '</div>';
+        var checkinDates = allCheckinData.map(function(d) {
+            var t = d.checkinTime || d.checkin_time;
+            if (!t) return null;
+            var dt = new Date(t);
+            if (isNaN(dt.getTime())) return null;
+            return dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
+        }).filter(Boolean);
+        var ud = {};
+        checkinDates.forEach(function(d) { ud[d] = true; });
+        for (var d = 1; d <= dim; d++) {
+            var dobj = new Date(year, month, d);
+            var ds = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+            var cls = 'calendar-day';
+            if (dobj.getTime() === today.getTime()) cls += ' today';
+            if (ud[ds]) cls += ' checked';
+            if (filteredDate === ds) cls += ' selected';
+            html += '<div class="' + cls + '" data-date="' + ds + '">' + d + '</div>';
+        }
+        var rem = 42 - (startDow + dim);
+        for (var n = 1; n <= rem; n++) html += '<div class="calendar-day other-month">' + n + '</div>';
+        html += '</div>';
+        calendarBox.innerHTML = html;
+    }
+
+    function updateCalendar() {
+        if (calendarYear === undefined || calendarMonth === undefined) {
+            var n = new Date();
+            calendarYear = n.getFullYear();
+            calendarMonth = n.getMonth();
+        }
+        buildCalendar(calendarYear, calendarMonth);
+    }
+
+    window.navigateMonth = function(delta) {
+        calendarMonth += delta;
+        if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+        if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+        buildCalendar(calendarYear, calendarMonth);
+    };
+
+    window.goToToday = function() {
+        var n = new Date();
+        calendarYear = n.getFullYear();
+        calendarMonth = n.getMonth();
+        filteredDate = null;
+        document.getElementById('calendarFilterInfo').style.display = 'none';
+        buildCalendar(calendarYear, calendarMonth);
+        showAllMessages();
+    };
+
+    function selectDate(dateStr) {
+        if (filteredDate === dateStr) {
+            filteredDate = null;
+            document.getElementById('calendarFilterInfo').style.display = 'none';
+        } else {
+            filteredDate = dateStr;
+            document.getElementById('filterDateText').textContent = dateStr;
+            document.getElementById('calendarFilterInfo').style.display = 'block';
+        }
+        buildCalendar(calendarYear, calendarMonth);
+        filterMessagesByDate();
+    }
+
+    function filterMessagesByDate() {
+        var items = messagesArea.querySelectorAll('.message-item');
+        var visibleCount = 0;
+        items.forEach(function(item) {
+            if (!filteredDate) {
+                item.style.display = '';
+                visibleCount++;
+                return;
+            }
+            var timeEl = item.querySelector('.message-time');
+            if (!timeEl) {
+                item.style.display = '';
+                visibleCount++;
+                return;
+            }
+            var tt = timeEl.textContent || '';
+            var md = tt.substring(0, 10).replace(/\//g, '-');
+            if (md === filteredDate) {
+                item.style.display = '';
+                visibleCount++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+        var empties = messagesArea.querySelectorAll('.empty-hint');
+        empties.forEach(function(e) { if (e.parentNode) e.parentNode.removeChild(e); });
+        if (filteredDate && visibleCount === 0) {
+            var div = document.createElement('div');
+            div.className = 'empty-hint';
+            div.textContent = '该日期暂无打卡记录';
+            messagesArea.appendChild(div);
+        }
+    }
+
+    function showAllMessages() {
+        var items = messagesArea.querySelectorAll('.message-item');
+        items.forEach(function(item) { item.style.display = ''; });
+        var empties = messagesArea.querySelectorAll('.empty-hint');
+        empties.forEach(function(e) { if (e.parentNode) e.parentNode.removeChild(e); });
+    }
+
+    async function loadHistoryCheckins() {
+        try {
+            var resp = await fetch('/api/students/checkin-history', {
+                method: 'GET',
+                headers: { 'Authorization': 'Bearer ' + SessionManager.getToken() }
+            });
+            var data = await resp.json();
+            if (data.code === 200) {
+                allCheckinData = [];
+                var hint = messagesArea.querySelector('.empty-hint');
+                if (hint) hint.remove();
+                var list = data.data.list.reverse();
+                list.forEach(function(item) { addCheckinMessage(item); });
+                updateCalendar();
+            } else {
+                var hint2 = messagesArea.querySelector('.empty-hint');
+                if (hint2) hint2.textContent = '暂无打卡记录';
+                updateCalendar();
+            }
+        } catch (err) {
+            console.error(err);
+            var hint3 = messagesArea.querySelector('.empty-hint');
+            if (hint3) hint3.textContent = '加载失败，请刷新重试';
+        }
+    }
+
+    initImageModal();
+    updateCalendar();
+    loadHistoryCheckins();
+});
+</script>
+</body>
+</html>

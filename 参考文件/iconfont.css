@@ -1,0 +1,278 @@
+@font-face {
+  font-family: "iconfont"; /* Project id 3083852 */
+  src: url('iconfont.woff2?t=1648622770998') format('woff2')
+  /*url('iconfont.woff?t=1648622770998') format('woff'),*/
+  /*url('iconfont.ttf?t=1648622770998') format('truetype');*/
+}
+
+.iconfont {
+  font-family: "iconfont" !important;
+  font-size: 16px;
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.icon-loading:before {
+  content: "\e61f";
+}
+
+.icon-Icon_yingshi_Pic:before {
+  content: "\e65b";
+}
+
+.icon-Icon_yingshi_ship:before {
+  content: "\e65c";
+}
+
+.icon-Icon_yings_bof:before {
+  content: "\e65a";
+}
+
+.icon-Icon_customer:before {
+  content: "\e659";
+}
+
+.icon-Icon_top1:before {
+  content: "\e658";
+}
+
+.icon-Icon_Publisher:before {
+  content: "\e656";
+}
+
+.icon-Icon_search_biaoqian:before {
+  content: "\e657";
+}
+
+.icon-Icon_search_news:before {
+  content: "\e654";
+}
+
+.icon-Icon_search_product:before {
+  content: "\e655";
+}
+
+.icon-a-Icon_productdetails_360:before {
+  content: "\e64e";
+}
+
+.icon-a-Icon_productdetails_kaungshan:before {
+  content: "\e64f";
+}
+
+.icon-a-Icon_productdetails_down:before {
+  content: "\e650";
+}
+
+.icon-a-Icon_productdetails_caishijiliao:before {
+  content: "\e651";
+}
+
+.icon-a-Icon_productdetails_contrast:before {
+  content: "\e652";
+}
+
+.icon-a-Icon_productdetails_shifanggongcheng:before {
+  content: "\e653";
+}
+
+.icon-Icon_Product_yinhao:before {
+  content: "\e64d";
+}
+
+.icon-Icon_canshu_add:before {
+  content: "\e641";
+}
+
+.icon-Icon_agent:before {
+  content: "\e642";
+}
+
+.icon-Icon_select:before {
+  content: "\e643";
+}
+
+.icon-a-Icon_getquote:before {
+  content: "\e645";
+}
+
+.icon-Icon_Product_jiangbei:before {
+  content: "\e646";
+}
+
+.icon-Icon_Product_quanqiu:before {
+  content: "\e647";
+}
+
+.icon-Icon_view:before {
+  content: "\e648";
+}
+
+.icon-Icon_top:before {
+  content: "\e649";
+}
+
+.icon-Icon_Product_Telephone:before {
+  content: "\e64a";
+}
+
+.icon-Icon_canshu_select:before {
+  content: "\e64b";
+}
+
+.icon-a-Icon_ServiceNetwork:before {
+  content: "\e64c";
+}
+
+.icon-Icon_SanyWenHua_shang:before {
+  content: "\e63f";
+}
+
+.icon-Icon_Nav_PeiJian:before {
+  content: "\e640";
+}
+
+.icon-a-Icon_AboutSany_douyin:before {
+  content: "\e623";
+}
+
+.icon-Icon_AboutSany_kuaishou:before {
+  content: "\e624";
+}
+
+.icon-Icon_Nav_guanbi:before {
+  content: "\e625";
+}
+
+.icon-Icon_SanyWenHua_jingshen:before {
+  content: "\e630";
+}
+
+.icon-Icon_SanyWenHua_bofang:before {
+  content: "\e631";
+}
+
+.icon-Icon_SanyWenHua_shimin:before {
+  content: "\e632";
+}
+
+.icon-Icon_AboutSany_toutiao:before {
+  content: "\e633";
+}
+
+.icon-Icon_Nav_tiao1:before {
+  content: "\e634";
+}
+
+.icon-Icon_SanyWenHua_zuofen:before {
+  content: "\e635";
+}
+
+.icon-Icon_SanyWenHua_jiazhiguan:before {
+  content: "\e636";
+}
+
+.icon-Icon_SanyWenHua_linian:before {
+  content: "\e637";
+}
+
+.icon-Icon_AboutSany_weibo:before {
+  content: "\e638";
+}
+
+.icon-Icon_SanyWenHua_xia:before {
+  content: "\e639";
+}
+
+.icon-Icon_Nav_caidan:before {
+  content: "\e63a";
+}
+
+.icon-Icon_sany_dibiao:before {
+  content: "\e63b";
+}
+
+.icon-Icon_AboutSany_weixin:before {
+  content: "\e63c";
+}
+
+.icon-Icon_AboutSany_YouTube:before {
+  content: "\e63d";
+}
+
+.icon-Icon_SanyWenHua_lunli:before {
+  content: "\e63e";
+}
+
+.icon-jiejuefangan:before {
+  content: "\e620";
+}
+
+.icon-chanpin:before {
+  content: "\e621";
+}
+
+.icon-yanfachuangxin:before {
+  content: "\e622";
+}
+
+.icon-Icon_Nav_M:before {
+  content: "\e61c";
+}
+
+.icon-Icon_Nav_Contact:before {
+  content: "\e61d";
+}
+
+.icon-Icon_Nav_tiao:before {
+  content: "\e61e";
+}
+
+.icon-sanjiaoxia:before {
+  content: "\e644";
+}
+
+.icon-round:before {
+  content: "\eb74";
+}
+
+.icon-right1:before {
+  content: "\e626";
+}
+
+.icon-dropdown:before {
+  content: "\e627";
+}
+
+.icon-refresh:before {
+  content: "\e628";
+}
+
+.icon-left1:before {
+  content: "\e629";
+}
+
+.icon-deguo1:before {
+  content: "\e62a";
+}
+
+.icon-store:before {
+  content: "\e62b";
+}
+
+.icon-search:before {
+  content: "\e62c";
+}
+
+.icon-sany:before {
+  content: "\e62d";
+}
+
+.icon-yanfa1:before {
+  content: "\e62e";
+}
+
+.icon-zhongguo1:before {
+  content: "\e62f";
+}

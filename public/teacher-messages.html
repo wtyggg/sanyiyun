@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 教师消息</title>
+    <style>
+        /* CSS 变量 */
+        :root {
+            --primary-color: #c6000b;
+            --primary-hover: #ce120b;
+            --primary-dark: #e60012;
+            --white: #ffffff;
+            --black: #000000;
+            --neutral-black: #333333;
+            --neutral-gray-dark: #666666;
+            --neutral-gray-medium: #999999;
+            --neutral-gray-light: #f6f6f6;
+            --disabled-gray: #b3b3b3;
+            --border-radius-sm: 0.22rem;
+            --border-radius-md: 0.27rem;
+            --border-radius-lg: 0.4rem;
+            --box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.13);
+            --transition: All 0.3s ease-in-out;
+            --message-sent-bg: #c6000b;
+            --message-received-bg: #ffffff;
+        }
+
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-size: 16px;
+            line-height: 1.5;
+            color: var(--neutral-black);
+            background-color: var(--neutral-gray-light);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 页面容器 */
+        .messages-container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--white);
+            overflow: hidden;
+        }
+
+        /* 头部 */
+        .messages-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--white);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .back-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm);
+            background-color: var(--white);
+            color: var(--neutral-black);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+
+        .back-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--neutral-black);
+        }
+
+        /* 内容区域 */
+        .messages-content {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 学生列表 */
+        .students-sidebar {
+            width: 300px;
+            border-right: 1px solid var(--neutral-gray-light);
+            display: flex;
+            flex-direction: column;
+            background-color: var(--white);
+        }
+
+        .students-search {
+            padding: 12px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .students-search input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .students-search input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198, 0, 11, 0.1);
+        }
+
+        .students-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .student-item {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .student-item:hover {
+            background-color: var(--neutral-gray-light);
+        }
+
+        .student-item.active {
+            background-color: rgba(198, 0, 11, 0.1);
+        }
+
+        .student-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background-color: var(--neutral-gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .student-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .student-name {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--neutral-black);
+            margin-bottom: 4px;
+        }
+
+        .student-detail {
+            font-size: 13px;
+            color: var(--neutral-gray-medium);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 聊天区域 */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: #f5f5f5;
+        }
+
+        .chat-header {
+            padding: 12px 16px;
+            background-color: var(--white);
+            border-bottom: 1px solid var(--neutral-gray-light);
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-header .student-avatar {
+            width: 36px;
+            height: 36px;
+        }
+
+        .chat-header .student-name {
+            margin-bottom: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        /* 消息气泡 */
+        .message-row {
+            display: flex;
+            margin-bottom: 16px;
+        }
+
+        .message-row.sent {
+            justify-content: flex-end;
+        }
+
+        .message-row.received {
+            justify-content: flex-start;
+        }
+
+        .message-wrapper {
+            display: flex;
+            align-items: flex-end;
+            max-width: 70%;
+        }
+
+        .message-row.received .message-wrapper {
+            flex-direction: row;
+        }
+
+        .message-row.sent .message-wrapper {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--neutral-gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .message-row.received .message-avatar {
+            margin-right: 8px;
+        }
+
+        .message-row.sent .message-avatar {
+            margin-left: 8px;
+        }
+
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .message-row.sent .message-bubble {
+            background-color: var(--primary-color);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .message-row.received .message-bubble {
+            background-color: var(--message-received-bg);
+            border-top-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-text {
+            font-size: 15px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: var(--neutral-gray-medium);
+            margin-top: 4px;
+            text-align: right;
+        }
+
+        .message-row.received .message-time {
+            text-align: left;
+        }
+
+        /* 聊天输入区域 */
+        .chat-input-area {
+            padding: 12px 16px;
+            background-color: var(--white);
+            border-top: 1px solid var(--neutral-gray-light);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+        }
+
+        .chat-textarea {
+            flex: 1;
+            min-height: 44px;
+            max-height: 120px;
+            padding: 10px 14px;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .chat-textarea:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198, 0, 11, 0.1);
+        }
+
+        .send-message-btn {
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            border-radius: var(--border-radius-md);
+            font-size: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .send-message-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .send-message-btn:disabled {
+            background-color: var(--disabled-gray);
+            cursor: not-allowed;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            color: var(--neutral-gray-medium);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state-text {
+            font-size: 15px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .students-sidebar {
+                width: 100%;
+                position: absolute;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                z-index: 50;
+            }
+
+            .students-sidebar.hidden {
+                display: none;
+            }
+
+            .message-wrapper {
+                max-width: 85%;
+            }
+
+            .chat-messages {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="messages-container">
+        <!-- 头部 -->
+        <div class="messages-header">
+            <button class="back-btn" id="backBtn">返回</button>
+            <h1 class="header-title">学生消息</h1>
+            <div style="width: 80px;"></div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="messages-content">
+            <!-- 学生列表 -->
+            <div class="students-sidebar" id="studentsSidebar">
+                <div class="students-search">
+                    <input type="text" id="searchStudentsInput" placeholder="搜索学生...">
+                </div>
+                <div class="students-list" id="studentsList">
+                    <!-- 学生列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+
+            <!-- 聊天区域 -->
+            <div class="chat-area" id="chatArea">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-icon">💬</div>
+                    <div class="empty-state-text">选择学生开始聊天</div>
+                </div>
+
+                <!-- 聊天头部 -->
+                <div class="chat-header" id="chatHeader" style="display: none;">
+                    <div class="student-avatar">
+                        <span id="chatAvatarText">学</span>
+                    </div>
+                    <div class="student-info">
+                        <div class="student-name" id="chatStudentName">学生</div>
+                    </div>
+                </div>
+
+                <!-- 消息列表 -->
+                <div class="chat-messages" id="chatMessages" style="display: none;">
+                    <!-- 消息将通过JavaScript动态生成 -->
+                </div>
+
+                <!-- 输入区域 -->
+                <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                    <div class="chat-input-wrapper">
+                        <textarea class="chat-textarea" id="messageInput" placeholder="输入消息..."></textarea>
+                        <button class="send-message-btn" id="sendMessageBtn">发送</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" style="position: fixed; top: 20px; right: 20px; padding: 12px 24px; border-radius: 4px; color: white; font-size: 14px; z-index: 2000; transform: translateX(120%); transition: transform 0.3s; display: none;"></div>
+
+    <!-- 引入会话管理模块和图片工具 -->
+    <script src="js/session-manager.js"></script>
+    <script src="js/image-utils.js"></script>
+    <script>
+        // 全局变量
+        let currentTeacherId = null;
+        let currentStudent = null;
+        let allStudents = [];
+        let filteredStudents = [];
+        let messages = {};
+        let currentTeacherName = '老师';
+
+        // DOM 元素
+        let backBtn, searchStudentsInput, studentsList, emptyState, chatHeader, chatMessages, chatInputArea;
+        let chatAvatarText, chatStudentName, messageInput, sendMessageBtn, toast;
+
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function () {
+            initElements();
+            initData();
+            bindEvents();
+        });
+
+        // 初始化DOM元素
+        function initElements() {
+            backBtn = document.getElementById('backBtn');
+            searchStudentsInput = document.getElementById('searchStudentsInput');
+            studentsList = document.getElementById('studentsList');
+            emptyState = document.getElementById('emptyState');
+            chatHeader = document.getElementById('chatHeader');
+            chatMessages = document.getElementById('chatMessages');
+            chatInputArea = document.getElementById('chatInputArea');
+            chatAvatarText = document.getElementById('chatAvatarText');
+            chatStudentName = document.getElementById('chatStudentName');
+            messageInput = document.getElementById('messageInput');
+            sendMessageBtn = document.getElementById('sendMessageBtn');
+            toast = document.getElementById('toast');
+        }
+
+        // 初始化数据
+        function initData() {
+            // 使用SessionManager验证会话
+            if (SessionManager.init()) {
+                const user = SessionManager.getUserInfo();
+                if (user) {
+                    currentTeacherId = user.id || user.teacherId;
+                    currentTeacherName = user.name || '老师';
+                }
+            }
+
+            // 从localStorage加载数据
+            loadMessages();
+            loadStudents();
+        }
+
+        // 绑定事件
+        function bindEvents() {
+            backBtn.addEventListener('click', function () {
+                window.location.href = 'teacher.html';
+            });
+
+            searchStudentsInput.addEventListener('input', function () {
+                filterStudents();
+            });
+
+            sendMessageBtn.addEventListener('click', sendMessage);
+
+            messageInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        // 直接使用模拟学生数据
+        function loadStudents() {
+            studentsList.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--neutral-gray-medium);">加载中...</div>';
+            setTimeout(() => {
+                loadMockStudents();
+            }, 100);
+        }
+
+        // 用户数据映射，包含所有用户的头像信息
+        const teacherUserDataMap = {
+            // 学生数据
+            student1: { 
+                id: 'student1',
+                name: '张三',
+                studentId: '2020010101',
+                major: '计算机科学与技术',
+                class: '2020级计算机1班',
+                phone: '13700137000',
+                role: 'student',
+                avatar: null
+            },
+            student2: { 
+                id: 'student2',
+                name: '李四',
+                studentId: '2020010102',
+                major: '计算机科学与技术',
+                class: '2020级计算机1班',
+                phone: '13700137001',
+                role: 'student',
+                avatar: null
+            },
+            student3: { 
+                id: 'student3',
+                name: '王五',
+                studentId: '2020010103',
+                major: '软件工程',
+                class: '2020级软件工程1班',
+                phone: '13700137002',
+                role: 'student',
+                avatar: null
+            },
+            student4: { 
+                id: 'student4',
+                name: '赵六',
+                studentId: '2020010104',
+                major: '网络工程',
+                class: '2020级网络工程1班',
+                phone: '13700137003',
+                role: 'student',
+                avatar: null
+            },
+            student5: { 
+                id: 'student5',
+                name: '钱七',
+                studentId: '2020010105',
+                major: '数据科学与大数据技术',
+                class: '2020级大数据1班',
+                phone: '13700137004',
+                role: 'student',
+                avatar: null
+            },
+            student6: { 
+                id: 'student6',
+                name: '孙八',
+                studentId: '2020010106',
+                major: '人工智能',
+                class: '2020级人工智能1班',
+                phone: '13700137005',
+                role: 'student',
+                avatar: null
+            }
+        };
+
+        // 加载模拟学生数据
+        function loadMockStudents() {
+            // 获取当前登录的老师信息
+            const currentTeacher = SessionManager.getUserInfo();
+            
+            // 从localStorage中获取各个学生的头像信息
+            // 由于学生的用户信息存储在各自的localStorage中，我们这里做一个简单的映射
+            // 在实际项目中，应该从后端API获取学生头像
+            allStudents = Object.values(teacherUserDataMap);
+            filteredStudents = [...allStudents];
+            renderStudentsList();
+        }
+
+        // 渲染学生列表
+        function renderStudentsList() {
+            if (filteredStudents.length === 0) {
+                studentsList.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--neutral-gray-medium);">暂无学生</div>';
+                return;
+            }
+
+            studentsList.innerHTML = filteredStudents.map(student => {
+                const lastMessage = getLastMessage(student.id);
+                const studentWithRole = { ...student, role: 'student' };
+                return `
+                    <div class="student-item ${currentStudent && currentStudent.id === student.id ? 'active' : ''}" data-id="${student.id}">
+                        <div class="student-avatar">
+                            ${ImageUtils.getAvatarHtml(studentWithRole)}
+                        </div>
+                        <div class="student-info">
+                            <div class="student-name">${escapeHtml(student.name)}</div>
+                            <div class="student-detail">${lastMessage ? escapeHtml(lastMessage.text.substring(0, 20)) + (lastMessage.text.length > 20 ? '...' : '') : '暂无消息'}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 绑定点击事件
+            studentsList.querySelectorAll('.student-item').forEach(item => {
+                item.addEventListener('click', function () {
+                    const studentId = item.dataset.id;
+                    selectStudent(studentId);
+                });
+            });
+        }
+
+        // 获取最后一条消息
+        function getLastMessage(studentId) {
+            const studentMessages = messages[studentId];
+            if (!studentMessages || studentMessages.length === 0) return null;
+            return studentMessages[studentMessages.length - 1];
+        }
+
+        // 筛选学生
+        function filterStudents() {
+            const keyword = searchStudentsInput.value.trim().toLowerCase();
+            if (!keyword) {
+                filteredStudents = [...allStudents];
+            } else {
+                filteredStudents = allStudents.filter(student =>
+                    student.name.toLowerCase().includes(keyword) ||
+                    student.studentId.toLowerCase().includes(keyword) ||
+                    (student.major && student.major.toLowerCase().includes(keyword))
+                );
+            }
+            renderStudentsList();
+        }
+
+        // 选择学生
+        function selectStudent(studentId) {
+            // 从用户数据映射中获取完整的学生信息
+            currentStudent = teacherUserDataMap[studentId] || allStudents.find(s => s.id === studentId);
+            if (!currentStudent) return;
+
+            renderStudentsList();
+            emptyState.style.display = 'none';
+            chatHeader.style.display = 'flex';
+            chatMessages.style.display = 'block';
+            chatInputArea.style.display = 'block';
+
+            // 更新聊天头部头像
+            const chatAvatarContainer = document.querySelector('.chat-header .student-avatar');
+            if (chatAvatarContainer) {
+                chatAvatarContainer.innerHTML = ImageUtils.getAvatarHtml(currentStudent);
+            }
+            chatStudentName.textContent = currentStudent.name;
+
+            renderMessages();
+
+            // 移动端隐藏侧边栏
+            if (window.innerWidth <= 768) {
+                document.getElementById('studentsSidebar').classList.add('hidden');
+            }
+        }
+
+        // 渲染消息
+        function renderMessages() {
+            if (!currentStudent) return;
+
+            const studentMessages = messages[currentStudent.id] || [];
+            
+            // 获取当前教师信息
+            const currentUser = SessionManager.getUserInfo();
+            const teacherData = {
+                name: currentTeacherName,
+                role: 'teacher',
+                avatar: currentUser ? currentUser.avatar : null
+            };
+            const studentData = { ...currentStudent, role: 'student' };
+            
+            chatMessages.innerHTML = studentMessages.map(msg => {
+                const isSent = msg.from === 'teacher';
+                const avatarUser = isSent ? teacherData : studentData;
+                return `
+                    <div class="message-row ${isSent ? 'sent' : 'received'}">
+                        <div class="message-wrapper">
+                            <div class="message-avatar">
+                                ${ImageUtils.getAvatarHtml(avatarUser)}
+                            </div>
+                            <div>
+                                <div class="message-bubble">
+                                    <div class="message-text">${escapeHtml(msg.text)}</div>
+                                </div>
+                                <div class="message-time">${formatMessageTime(msg.time)}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 发送消息
+        function sendMessage() {
+            const text = messageInput.value.trim();
+            if (!text || !currentStudent) return;
+
+            const newMessage = {
+                id: 'msg_' + Date.now(),
+                from: 'teacher',
+                to: currentStudent.id,
+                text: text,
+                time: Date.now()
+            };
+
+            if (!messages[currentStudent.id]) {
+                messages[currentStudent.id] = [];
+            }
+            messages[currentStudent.id].push(newMessage);
+            saveMessages();
+
+            messageInput.value = '';
+            renderStudentsList();
+            renderMessages();
+        }
+
+        // 保存消息到localStorage - 每个学生独立的独立存储
+        function saveMessages() {
+            try {
+                if (currentStudent) {
+                    const chatKey = `chat_teacher_${currentStudent.id}`;
+                    const studentData = {};
+                    studentData[currentStudent.id] = messages[currentStudent.id] || [];
+                    localStorage.setItem(chatKey, JSON.stringify(studentData));
+                }
+            } catch (e) {
+                console.error('保存消息失败:', e);
+            }
+        }
+
+        // 从localStorage加载消息 - 先加载所有学生消息
+        function loadMessages() {
+            try {
+                // 加载所有学生的消息
+                const studentIds = ['student1', 'student2', 'student3', 'student4', 'student5', 'student6'];
+                for (const studentId of studentIds) {
+                    const chatKey = `chat_teacher_${studentId}`;
+                    const saved = localStorage.getItem(chatKey);
+                    if (saved) {
+                        const studentData = JSON.parse(saved);
+                        messages = { ...messages, ...studentData };
+                    }
+                }
+            } catch (e) {
+                console.error('加载消息失败:', e);
+            }
+        }
+
+        // 格式化消息时间
+        function formatMessageTime(timestamp) {
+            if (!timestamp) return '';
+            const date = new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+
+            if (diff < 60000) return '刚刚';
+            if (diff < 3600000) return Math.floor(diff / 60000) + '分钟前';
+            if (diff < 86400000) return date.getHours() + ':' + String(date.getMinutes()).padStart(2, '0');
+            return (date.getMonth() + 1) + '/' + date.getDate() + ' ' + date.getHours() + ':' + String(date.getMinutes()).padStart(2, '0');
+        }
+
+        // HTML转义
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 显示提示
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.style.display = 'block';
+            toast.style.transform = 'translateX(0)';
+            toast.style.backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
+            
+            setTimeout(() => {
+                toast.style.transform = 'translateX(120%)';
+                setTimeout(() => {
+                    toast.style.display = 'none';
+                }, 300);
+            }, 2000);
+        }
+    </script>
+</body>
+
+</html>

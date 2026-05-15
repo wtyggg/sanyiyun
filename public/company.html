@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三一职院云就业平台 - 企业端</title>
+<style>
+:root{--primary-color:#c6000b;--primary-hover:#ce120b;--white:#fff;--neutral-black:#333;--neutral-gray-dark:#666;--neutral-gray-medium:#999;--neutral-gray-light:#f6f6f6;--disabled-gray:#b3b3b3;--border-radius-sm:0.22rem;--border-radius-md:0.27rem;--border-radius-lg:0.4rem;--box-shadow:0px 0px 16px rgba(0,0,0,.13);--transition:all .3s}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;color:var(--neutral-black);background:var(--neutral-gray-light);min-height:100vh}
+.header{background:var(--primary-color);color:var(--white);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.header h1{font-size:18px;font-weight:600}
+.header .user-info{display:flex;align-items:center;gap:12px;font-size:14px}
+.logout-btn{background:transparent;border:1px solid rgba(255,255,255,.6);color:var(--white);padding:6px 14px;border-radius:var(--border-radius-sm);cursor:pointer;font-size:13px;transition:var(--transition)}
+.logout-btn:hover{background:rgba(255,255,255,.15)}
+.main-container{max-width:1100px;margin:0 auto;padding:20px}
+.tabs{display:flex;gap:0;background:var(--white);border-radius:var(--border-radius-lg);box-shadow:var(--box-shadow);margin-bottom:20px;overflow:hidden}
+.tab-btn{flex:1;padding:14px 0;text-align:center;cursor:pointer;font-size:14px;font-weight:500;color:var(--neutral-gray-dark);background:var(--white);border:none;transition:var(--transition);border-bottom:3px solid transparent}
+.tab-btn:hover{color:var(--primary-color);background:var(--neutral-gray-light)}
+.tab-btn.active{color:var(--primary-color);border-bottom-color:var(--primary-color);font-weight:600}
+.card{background:var(--white);border-radius:var(--border-radius-lg);box-shadow:var(--box-shadow);padding:24px;margin-bottom:16px}
+.card h3{font-size:17px;font-weight:600;margin-bottom:16px;color:var(--neutral-black);border-bottom:1px solid var(--neutral-gray-light);padding-bottom:10px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:var(--neutral-gray-dark);margin-bottom:4px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:8px 12px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);font-size:14px;outline:none;transition:var(--transition);font-family:inherit}
+.form-group textarea{min-height:80px;resize:vertical}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary-color);box-shadow:0 0 0 2px rgba(198,0,11,.1)}
+.form-row{display:flex;gap:12px}
+.form-row .form-group{flex:1}
+.btn{display:inline-block;padding:8px 18px;border:none;border-radius:var(--border-radius-sm);font-size:14px;font-weight:500;cursor:pointer;transition:var(--transition)}
+.btn-primary{background:var(--primary-color);color:var(--white)}
+.btn-primary:hover{background:var(--primary-hover)}
+.btn-secondary{background:var(--white);color:var(--primary-color);border:1px solid var(--primary-color)}
+.btn-secondary:hover{background:var(--primary-color);color:var(--white)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-danger{background:#e53935;color:#fff}
+.btn-danger:hover{background:#c62828}
+.btn-success{background:#43a047;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th{background:var(--neutral-gray-light);padding:10px 8px;text-align:left;font-weight:600;border-bottom:2px solid var(--disabled-gray)}
+table td{padding:10px 8px;border-bottom:1px solid var(--neutral-gray-light)}
+table tr:hover{background:rgba(198,0,11,.03)}
+.empty-state{text-align:center;padding:40px 0;color:var(--neutral-gray-medium);font-size:14px}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:var(--white);padding:12px 24px;border-radius:var(--border-radius-sm);font-size:14px;z-index:2000;display:none}
+.toast.show{display:block;animation:fadeInOut 2s ease-in-out}
+@keyframes fadeInOut{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.badge-pending{background:#fff3e0;color:#e65100}
+.badge-approved{background:#e8f5e9;color:#2e7d32}
+.badge-rejected{background:#ffebee;color:#c62828}
+.badge-active{background:#e3f2fd;color:#1565c0}
+.job-card{border:1px solid var(--neutral-gray-light);border-radius:var(--border-radius-md);padding:16px;margin-bottom:12px;transition:var(--transition)}
+.job-card:hover{box-shadow:var(--box-shadow)}
+.job-card h4{font-size:15px;margin-bottom:6px}
+.job-card .job-meta{font-size:12px;color:var(--neutral-gray-medium);margin-bottom:8px}
+.eval-stars{color:#f9a825;font-size:18px;letter-spacing:2px}
+@media(max-width:768px){.form-row{flex-direction:column}.tabs{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1 id="headerTitle">企业门户</h1>
+<div class="user-info">
+<span id="headerUser"></span>
+<button class="logout-btn" onclick="logout()">退出</button>
+</div>
+</div>
+<div class="main-container">
+<div class="tabs">
+<button class="tab-btn active" data-tab="profile">企业信息</button>
+<button class="tab-btn" data-tab="students">实习学生</button>
+<button class="tab-btn" data-tab="jobs">招聘管理</button>
+<button class="tab-btn" data-tab="evaluations">评价记录</button>
+</div>
+<div id="tab-profile" class="tab-content">
+<div class="card"><h3>企业信息</h3><div id="profileContent">加载中...</div></div>
+</div>
+<div id="tab-students" class="tab-content" style="display:none">
+<div class="card"><h3>实习学生列表</h3><div id="studentsContent">加载中...</div></div>
+</div>
+<div id="tab-jobs" class="tab-content" style="display:none">
+<div class="card">
+<h3>发布招聘</h3>
+<div id="jobForm">
+<div class="form-row"><div class="form-group"><label>岗位标题</label><input id="jobTitle" placeholder="如：Java实习生"></div><div class="form-group"><label>薪资范围</label><input id="jobSalary" placeholder="如：3000-5000元/月"></div></div>
+<div class="form-row"><div class="form-group"><label>工作地点</label><input id="jobLocation" placeholder="如：长沙市"></div><div class="form-group"><label>联系方式</label><input id="jobContact" placeholder="电话或邮箱"></div></div>
+<div class="form-group"><label>岗位要求</label><textarea id="jobRequirements" placeholder="学历、技能等要求"></textarea></div>
+<div class="form-group"><label>岗位描述</label><textarea id="jobDescription" placeholder="工作内容、福利待遇等"></textarea></div>
+<button class="btn btn-primary" onclick="publishJob()">发布招聘</button>
+</div>
+</div>
+<div class="card"><h3>招聘列表</h3><div id="jobsContent">加载中...</div></div>
+</div>
+<div id="tab-evaluations" class="tab-content" style="display:none">
+<div class="card"><h3>评价记录</h3><div id="evaluationsContent">加载中...</div></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="js/session-manager.js"></script>
+<script>
+var token, currentUser;
+document.addEventListener('DOMContentLoaded',function(){
+var s=SessionManager.getSession('company');
+if(!s){window.location.href='company-login.html';return}
+token=s.token;currentUser=s.userInfo;
+document.getElementById('headerUser').textContent=currentUser.companyName||currentUser.name;
+initTabs();loadProfile();
+});
+function initTabs(){
+document.querySelectorAll('.tab-btn').forEach(function(b){
+b.addEventListener('click',function(){
+document.querySelectorAll('.tab-btn').forEach(function(x){x.classList.remove('active')});
+this.classList.add('active');
+var tab=this.dataset.tab;
+document.querySelectorAll('.tab-content').forEach(function(t){t.style.display='none'});
+document.getElementById('tab-'+tab).style.display='block';
+if(tab==='students')loadStudents();
+if(tab==='jobs')loadJobs();
+if(tab==='evaluations')loadEvaluations();
+});
+});
+}
+function api(url,method,body){
+var opts={method:method,headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'}};
+if(body)opts.body=JSON.stringify(body);
+return fetch('/api/company'+url,opts).then(function(r){return r.json()});
+}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
+function logout(){SessionManager.clearSession('company');window.location.href='company-login.html'}
+
+// 企业信息
+function loadProfile(){
+api('/profile','GET').then(function(d){
+if(d.code===200){
+var c=d.data;
+var h='<div class="form-row"><div class="form-group"><label>企业名称</label><input id="pName" value="'+esc(c.name||'')
++'"></div><div class="form-group"><label>所属行业</label><input id="pIndustry" value="'+esc(c.industry||'')
++'"></div></div><div class="form-row"><div class="form-group"><label>企业规模</label><input id="pScale" value="'+esc(c.scale||'')
++'"></div><div class="form-group"><label>企业地址</label><input id="pAddress" value="'+esc(c.address||'')
++'"></div></div><div class="form-row"><div class="form-group"><label>联系人</label><input id="pContact" value="'+esc(c.contact_person||'')
++'"></div><div class="form-group"><label>联系电话</label><input id="pPhone" value="'+esc(c.contact_phone||'')
++'"></div></div><div class="form-group"><label>企业简介</label><textarea id="pDesc">'+esc(c.description||'')+'</textarea></div>';
+h+='<div style="margin-top:4px;font-size:13px;color:var(--neutral-gray-medium)">审核状态: <span class="badge badge-'+c.status+'">'+c.status+'</span></div>';
+h+='<button class="btn btn-primary" style="margin-top:12px" onclick="saveProfile()">保存修改</button>';
+document.getElementById('profileContent').innerHTML=h;
+}
+});
+}
+function saveProfile(){
+var data={name:document.getElementById('pName').value,industry:document.getElementById('pIndustry').value,
+scale:document.getElementById('pScale').value,address:document.getElementById('pAddress').value,
+contactPerson:document.getElementById('pContact').value,contactPhone:document.getElementById('pPhone').value,
+description:document.getElementById('pDesc').value};
+api('/profile','PUT',data).then(function(d){showToast(d.code===200?'保存成功':'保存失败: '+(d.error||''))});
+}
+
+// 学生列表
+function loadStudents(){
+api('/students','GET').then(function(d){
+if(d.code===200){
+var list=d.data.list;
+if(!list.length){document.getElementById('studentsContent').innerHTML='<div class="empty-state">暂无实习学生</div>';return}
+var h='<table><thead><tr><th>姓名</th><th>学号</th><th>专业</th><th>班级</th><th>岗位</th><th>实习时间</th><th>操作</th></tr></thead><tbody>';
+list.forEach(function(s){
+h+='<tr><td>'+esc(s.name)+'</td><td>'+esc(s.student_id)+'</td><td>'+esc(s.major)+'</td><td>'+esc(s.class)+'</td><td>'+esc(s.position)+'</td><td>'+esc(s.start_date)+'至'+esc(s.end_date)+'</td>';
+h+='<td><button class="btn btn-primary btn-sm" onclick="openEval('+s.id+',''+esc(s.name)+'')">评价</button></td></tr>';
+});
+h+='</tbody></table>';document.getElementById('studentsContent').innerHTML=h;
+}
+});
+}
+function openEval(sid,name){
+var h='<h4>评价学生: '+name+'</h4>';
+h+='<div class="form-group"><label>评分 (0-100)</label><input id="evalScore" type="number" min="0" max="100"></div>';
+h+='<div class="form-group"><label>评价内容</label><textarea id="evalContent" placeholder="实习表现评价..."></textarea></div>';
+h+='<button class="btn btn-primary" onclick="submitEval('+sid+')">提交评价</button><button class="btn btn-secondary" style="margin-left:8px" onclick="loadStudents()">取消</button>';
+document.getElementById('studentsContent').innerHTML='<div class="card">'+h+'</div>';
+}
+function submitEval(sid){
+var score=parseInt(document.getElementById('evalScore').value);
+var content=document.getElementById('evalContent').value;
+if(isNaN(score)||score<0||score>100){showToast('请输入有效评分(0-100)');return}
+api('/evaluations','POST',{studentId:sid,score:score,content:content}).then(function(d){
+showToast(d.code===200?'评价成功':'评价失败');
+if(d.code===200)loadStudents();
+});
+}
+
+// 招聘管理
+function publishJob(){
+var data={
+title:document.getElementById('jobTitle').value,position:document.getElementById('jobTitle').value,
+salaryRange:document.getElementById('jobSalary').value,location:document.getElementById('jobLocation').value,
+requirements:document.getElementById('jobRequirements').value,description:document.getElementById('jobDescription').value,
+contactInfo:document.getElementById('jobContact').value
+};
+if(!data.title){showToast('请输入岗位标题');return}
+api('/jobs','POST',data).then(function(d){
+showToast(d.code===200?'发布成功':'发布失败');
+if(d.code===200){document.getElementById('jobTitle').value='';document.getElementById('jobSalary').value='';document.getElementById('jobLocation').value='';document.getElementById('jobContact').value='';document.getElementById('jobRequirements').value='';document.getElementById('jobDescription').value='';loadJobs();}
+});
+}
+function loadJobs(){
+api('/jobs','GET').then(function(d){
+if(d.code===200){
+var list=d.data;
+if(!list.length){document.getElementById('jobsContent').innerHTML='<div class="empty-state">暂无招聘信息</div>';return}
+var h='';
+list.forEach(function(j){
+h+='<div class="job-card"><h4>'+esc(j.title)+' <span class="badge badge-'+(j.status==='active'?'approved':'rejected')+'">'+(j.status==='active'?'招聘中':'已关闭')+'</span></h4>';
+h+='<div class="job-meta">'+esc(j.salary_range||'')+' | '+esc(j.location||'')+' | '+esc(j.created_at||'')+'</div>';
+if(j.status==='active')h+='<button class="btn btn-secondary btn-sm" onclick="closeJob('+j.id+')">关闭招聘</button>';
+h+='</div>';
+});
+document.getElementById('jobsContent').innerHTML=h;
+}
+});
+}
+function closeJob(jid){
+api('/jobs/'+jid,'PUT',{status:'closed'}).then(function(d){showToast(d.code===200?'已关闭':'操作失败');loadJobs()});
+}
+
+// 评价记录
+function loadEvaluations(){
+api('/evaluations','GET').then(function(d){
+if(d.code===200){
+var list=d.data;
+if(!list.length){document.getElementById('evaluationsContent').innerHTML='<div class="empty-state">暂无评价记录</div>';return}
+var h='<table><thead><tr><th>学生</th><th>学号</th><th>评分</th><th>评价内容</th><th>时间</th></tr></thead><tbody>';
+list.forEach(function(e){
+h+='<tr><td>'+esc(e.student_name)+'</td><td>'+esc(e.student_id)+'</td><td>'+e.score+'分</td><td>'+esc(e.content||'')+'</td><td>'+esc(e.created_at)+'</td></tr>';
+});
+h+='</tbody></table>';document.getElementById('evaluationsContent').innerHTML=h;
+}
+});
+}
+function esc(s){if(!s)return'';var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+</script>
+</body>
+</html>

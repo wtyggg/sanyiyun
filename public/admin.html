@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三一职院云就业平台 - 管理员端</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #333;
+      background-color: #f6f6f6;
+    }
+
+    :root {
+      --primary-color: #c6000b;
+      --primary-hover: #ce120b;
+      --primary-dark: #e60012;
+      --danger-color: #e53935;
+      --success-color: #4CAF50;
+      --warning-color: #FF9800;
+      --neutral-gray-dark: #666;
+      --neutral-gray-medium: #999;
+      --neutral-gray-light: #f6f6f6;
+      --border-radius-sm: 4px;
+      --border-radius-md: 6px;
+      --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+
+    /* Header */
+    .header {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 16px 20px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logout-btn {
+      background-color: transparent;
+      border: 1px solid white;
+      color: white;
+      padding: 6px 12px;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .logout-btn:hover {
+      background-color: white;
+      color: var(--primary-color);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Page Title */
+    .page-title {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    /* Tab Navigation */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 20px;
+      background: white;
+      padding: 4px;
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--box-shadow);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 20px;
+      border: none;
+      background: transparent;
+      color: var(--neutral-gray-dark);
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: var(--border-radius-sm);
+      transition: var(--transition);
+    }
+
+    .tab-btn:hover {
+      background-color: var(--neutral-gray-light);
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background-color: white;
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--box-shadow);
+      padding: 24px;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: 8px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: var(--neutral-gray-dark);
+    }
+
+    /* Filter Section */
+    .filter-section {
+      background: white;
+      padding: 20px;
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--box-shadow);
+      margin-bottom: 20px;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+      color: var(--neutral-gray-dark);
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius-sm);
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e0e0e0;
+    }
+
+    .btn-danger {
+      background-color: var(--danger-color);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background-color: #d32f2f;
+    }
+
+    .btn-success {
+      background-color: var(--success-color);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background-color: #43A047;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+
+    /* Table */
+    .table-container {
+      background: white;
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--box-shadow);
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background-color: var(--neutral-gray-light);
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+
+    th {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    td {
+      font-size: 14px;
+      color: var(--neutral-gray-dark);
+    }
+
+    tbody tr:hover {
+      background-color: #f9f9f9;
+    }
+
+    .table-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      padding: 20px;
+    }
+
+    .pagination-btn {
+      padding: 8px 14px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: var(--border-radius-sm);
+      cursor: pointer;
+      font-size: 14px;
+      transition: var(--transition);
+    }
+
+    .pagination-btn:hover:not(:disabled) {
+      background-color: var(--neutral-gray-light);
+    }
+
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .pagination-btn.active {
+      background-color: var(--primary-color);
+      color: white;
+      border-color: var(--primary-color);
+    }
+
+    .pagination-info {
+      font-size: 14px;
+      color: var(--neutral-gray-dark);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 2000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--border-radius-md);
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--neutral-gray-dark);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 20px;
+      border-radius: var(--border-radius-sm);
+      color: white;
+      font-size: 14px;
+      z-index: 3000;
+      transform: translateX(120%);
+      transition: var(--transition);
+    }
+
+    .toast.show {
+      transform: translateX(0);
+    }
+
+    .toast-success {
+      background-color: var(--success-color);
+    }
+
+    .toast-error {
+      background-color: var(--danger-color);
+    }
+
+    .toast-warning {
+      background-color: var(--warning-color);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--neutral-gray-dark);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    /* Badge */
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .badge-primary {
+      background-color: rgba(198, 0, 11, 0.1);
+      color: var(--primary-color);
+    }
+
+    .badge-success {
+      background-color: rgba(76, 175, 80, 0.1);
+      color: var(--success-color);
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--neutral-gray-dark);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <h1 class="header-title">三一职院云就业平台 - 管理后台</h1>
+      <div class="user-info">
+        <span id="admin-name">欢迎，管理员</span>
+        <button class="logout-btn" onclick="SessionManager.logout()">退出</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 仪表板</button>
+      <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👥 学生管理</button>
+      <button class="tab-btn" data-tab="assignment" onclick="switchTab('assignment')">📋 学生分配</button>
+      <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">📝 操作日志</button>
+    </div>
+
+    <!-- Dashboard Tab -->
+    <div id="tab-dashboard" class="tab-content active">
+      <h2 class="page-title">数据概览</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number" id="student-count">--</div>
+          <div class="stat-label">学生总数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="teacher-count">--</div>
+          <div class="stat-label">教师总数</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="checkin-count">--</div>
+          <div class="stat-label">打卡记录</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number" id="document-count">--</div>
+          <div class="stat-label">实习资料</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Students Tab -->
+    <div id="tab-students" class="tab-content">
+      <h2 class="page-title">学生管理</h2>
+
+      <!-- Filter & Actions -->
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="form-group" style="flex: 2;">
+            <label>搜索</label>
+            <input type="text" id="student-search" placeholder="搜索姓名、手机号或学号">
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="searchStudents()">🔍 搜索</button>
+            <button class="btn btn-secondary" onclick="resetSearch()">🔄 重置</button>
+            <button class="btn btn-success" onclick="openAddStudentModal()">➕ 添加学生</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Table -->
+      <div class="table-container">
+        <table id="students-table">
+          <thead>
+            <tr>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>手机号</th>
+              <th>专业</th>
+              <th>班级</th>
+              <th>注册时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="students-tbody">
+            <tr>
+              <td colspan="7" class="loading">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" id="students-pagination"></div>
+      </div>
+    </div>
+
+    <!-- Assignment Tab -->
+    <div id="tab-assignment" class="tab-content">
+      <h2 class="page-title">学生分配管理</h2>
+
+      <!-- Filter & Actions -->
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="form-group" style="flex: 1;">
+            <label>选择教师</label>
+            <select id="assign-teacher-select" style="width: 100%;">
+              <option value="">请选择教师...</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="openAssignModal()">➕ 分配学生</button>
+            <button class="btn btn-secondary" onclick="loadAssignments()">🔄 刷新</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignment Table -->
+      <div class="table-container">
+        <table id="assignments-table">
+          <thead>
+            <tr>
+              <th>教师</th>
+              <th>学生</th>
+              <th>学号</th>
+              <th>专业</th>
+              <th>班级</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="assignments-tbody">
+            <tr>
+              <td colspan="6" class="loading">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Logs Tab -->
+    <div id="tab-logs" class="tab-content">
+      <h2 class="page-title">操作日志</h2>
+
+      <!-- Filter -->
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="form-group" style="flex: 2;">
+            <label>搜索</label>
+            <input type="text" id="log-search" placeholder="搜索操作人或操作类型">
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="searchLogs()">🔍 搜索</button>
+            <button class="btn btn-secondary" onclick="resetLogSearch()">🔄 重置</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="table-container">
+        <table id="logs-table">
+          <thead>
+            <tr>
+              <th>操作人</th>
+              <th>操作类型</th>
+              <th>详情</th>
+              <th>操作时间</th>
+            </tr>
+          </thead>
+          <tbody id="logs-tbody">
+            <tr>
+              <td colspan="4" class="loading">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination" id="logs-pagination"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Student Modal -->
+  <div class="modal" id="student-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="student-modal-title">添加学生</h3>
+        <button class="modal-close" onclick="closeStudentModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="student-form">
+          <input type="hidden" id="edit-student-id">
+          <div class="form-group">
+            <label>姓名 *</label>
+            <input type="text" id="student-name" placeholder="请输入姓名" required>
+          </div>
+          <div class="form-group">
+            <label>手机号 *</label>
+            <input type="tel" id="student-phone" placeholder="请输入手机号" required>
+          </div>
+          <div class="form-group" id="password-field">
+            <label>密码 *</label>
+            <input type="password" id="student-password" placeholder="请输入密码" required>
+          </div>
+          <div class="form-group">
+            <label>学号 *</label>
+            <input type="text" id="student-id" placeholder="请输入学号" required>
+          </div>
+          <div class="form-group">
+            <label>专业 *</label>
+            <input type="text" id="student-major" placeholder="请输入专业" required>
+          </div>
+          <div class="form-group">
+            <label>班级 *</label>
+            <input type="text" id="student-class" placeholder="请输入班级" required>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeStudentModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitStudentForm()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="delete-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">确认删除</h3>
+        <button class="modal-close" onclick="closeDeleteModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="delete-message">确定要删除该学生吗？此操作不可恢复。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeDeleteModal()">取消</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Password Modal -->
+  <div class="modal" id="reset-password-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">重置密码</h3>
+        <button class="modal-close" onclick="closeResetPasswordModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="reset-password-message">确定要将该学生的密码重置为 123456 吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeResetPasswordModal()">取消</button>
+        <button class="btn btn-primary" onclick="confirmResetPassword()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Assign Student Modal -->
+  <div class="modal" id="assign-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">分配学生</h3>
+        <button class="modal-close" onclick="closeAssignModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="assign-form">
+          <div class="form-group">
+            <label>选择教师 *</label>
+            <select id="modal-assign-teacher" style="width: 100%;" required>
+              <option value="">请选择教师...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>选择学生 *</label>
+            <div id="unassigned-students-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; border-radius: 4px; padding: 10px;">
+              <p class="loading">加载中...</p>
+            </div>
+          </div>
+          <div style="margin-top: 10px;">
+            <button type="button" class="btn btn-sm" onclick="toggleAllStudents()" id="toggle-all-btn">全选</button>
+            <span id="selected-count" style="margin-left: 10px; color: #666;">已选择 0 名学生</span>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeAssignModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitAssignForm()">确定分配</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Unassign Confirmation Modal -->
+  <div class="modal" id="unassign-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">确认取消分配</h3>
+        <button class="modal-close" onclick="closeUnassignModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="unassign-message">确定要取消该学生的分配吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeUnassignModal()">取消</button>
+        <button class="btn btn-danger" onclick="confirmUnassign()">取消分配</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Session Manager -->
+  <script src="js/session-manager.js"></script>
+
+  <script>
+    // Global State
+    let currentTab = 'dashboard';
+    let studentsCurrentPage = 1;
+    let logsCurrentPage = 1;
+    let pageSize = 10;
+    let studentKeyword = '';
+    let logKeyword = '';
+    let deleteTargetId = null;
+    let resetTargetId = null;
+
+    // Toast
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast toast-${type} show`;
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Format Date
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    }
+
+    // Switch Tab
+    function switchTab(tabName) {
+      currentTab = tabName;
+      
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      // Update tab content
+      document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+
+      // Load data for the tab
+      if (tabName === 'dashboard') {
+        loadDashboard();
+      } else if (tabName === 'students') {
+        loadStudents();
+      } else if (tabName === 'assignment') {
+        loadAssignmentData();
+      } else if (tabName === 'logs') {
+        loadLogs();
+      }
+    }
+
+    // Load Dashboard
+    async function loadDashboard() {
+      try {
+        const token = SessionManager.getToken();
+        const response = await fetch('/api/admins/dashboard', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+        
+        if (result.code === 200) {
+          document.getElementById('student-count').textContent = result.data.studentCount || 0;
+          document.getElementById('teacher-count').textContent = result.data.teacherCount || 0;
+          document.getElementById('checkin-count').textContent = result.data.checkinCount || 0;
+          document.getElementById('document-count').textContent = result.data.documentCount || 0;
+        }
+      } catch (error) {
+        console.error('Load dashboard failed:', error);
+      }
+    }
+
+    // Load Students
+    async function loadStudents(page = 1) {
+      studentsCurrentPage = page;
+      const tbody = document.getElementById('students-tbody');
+      const token = SessionManager.getToken();
+
+      try {
+        let url = `/api/admins/students?page=${page}&pageSize=${pageSize}`;
+        if (studentKeyword) {
+          url += `&keyword=${encodeURIComponent(studentKeyword)}`;
+        }
+
+        const response = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (result.code === 200) {
+          const { list, total, page: currentPage, pageSize: size } = result.data;
+          
+          if (list.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div>暂无学生数据</div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = list.map(student => `
+              <tr>
+                <td><span class="badge badge-primary">${escapeHtml(student.studentId)}</span></td>
+                <td><strong>${escapeHtml(student.name)}</strong></td>
+                <td>${escapeHtml(student.phone)}</td>
+                <td>${escapeHtml(student.major)}</td>
+                <td>${escapeHtml(student.class)}</td>
+                <td>${formatDate(student.createdAt)}</td>
+                <td>
+                  <div class="table-actions">
+                    <button class="btn btn-primary btn-sm" onclick="openEditStudentModal('${student.studentTableId}', '${escapeHtml(student.name)}', '${escapeHtml(student.phone)}', '${escapeHtml(student.studentId)}', '${escapeHtml(student.major)}', '${escapeHtml(student.class)}')">编辑</button>
+                    <button class="btn btn-warning btn-sm" onclick="openResetPasswordModal('${student.studentTableId}', '${escapeHtml(student.name)}')">重置密码</button>
+                    <button class="btn btn-danger btn-sm" onclick="openDeleteModal('${student.studentTableId}', '${escapeHtml(student.name)}')">删除</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('');
+          }
+
+          renderStudentsPagination(total, currentPage, size);
+        }
+      } catch (error) {
+        console.error('Load students failed:', error);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7">
+              <div class="empty-state">
+                <div class="empty-state-icon">❌</div>
+                <div>加载失败，请稍后重试</div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Render Students Pagination
+    function renderStudentsPagination(total, currentPage, size) {
+      const container = document.getElementById('students-pagination');
+      const totalPages = Math.ceil(total / size);
+
+      if (totalPages <= 1) {
+        container.innerHTML = `<span class="pagination-info">共 ${total} 条记录</span>`;
+        return;
+      }
+
+      let html = `<span class="pagination-info">共 ${total} 条记录，第 ${currentPage}/${totalPages} 页</span>`;
+      html += `<button class="pagination-btn" onclick="loadStudents(1)" ${currentPage === 1 ? 'disabled' : ''}>首页</button>`;
+      html += `<button class="pagination-btn" onclick="loadStudents(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
+
+      const startPage = Math.max(1, currentPage - 2);
+      const endPage = Math.min(totalPages, currentPage + 2);
+
+      for (let i = startPage; i <= endPage; i++) {
+        html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="loadStudents(${i})">${i}</button>`;
+      }
+
+      html += `<button class="pagination-btn" onclick="loadStudents(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
+      html += `<button class="pagination-btn" onclick="loadStudents(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>末页</button>`;
+
+      container.innerHTML = html;
+    }
+
+    // Search Students
+    function searchStudents() {
+      studentKeyword = document.getElementById('student-search').value.trim();
+      loadStudents(1);
+    }
+
+    // Reset Search
+    function resetSearch() {
+      document.getElementById('student-search').value = '';
+      studentKeyword = '';
+      loadStudents(1);
+    }
+
+    // Add Student Modal
+    function openAddStudentModal() {
+      document.getElementById('student-modal-title').textContent = '添加学生';
+      document.getElementById('password-field').style.display = 'block';
+      document.getElementById('edit-student-id').value = '';
+      document.getElementById('student-name').value = '';
+      document.getElementById('student-phone').value = '';
+      document.getElementById('student-password').value = '';
+      document.getElementById('student-id').value = '';
+      document.getElementById('student-major').value = '';
+      document.getElementById('student-class').value = '';
+      document.getElementById('student-modal').classList.add('show');
+    }
+
+    // Edit Student Modal
+    function openEditStudentModal(id, name, phone, studentId, major, className) {
+      document.getElementById('student-modal-title').textContent = '编辑学生';
+      document.getElementById('password-field').style.display = 'none';
+      document.getElementById('edit-student-id').value = id;
+      document.getElementById('student-name').value = name;
+      document.getElementById('student-phone').value = phone;
+      document.getElementById('student-id').value = studentId;
+      document.getElementById('student-major').value = major;
+      document.getElementById('student-class').value = className;
+      document.getElementById('student-modal').classList.add('show');
+    }
+
+    // Close Student Modal
+    function closeStudentModal() {
+      document.getElementById('student-modal').classList.remove('show');
+    }
+
+    // Submit Student Form
+    async function submitStudentForm() {
+      const editId = document.getElementById('edit-student-id').value;
+      const name = document.getElementById('student-name').value.trim();
+      const phone = document.getElementById('student-phone').value.trim();
+      const password = document.getElementById('student-password').value;
+      const studentId = document.getElementById('student-id').value.trim();
+      const major = document.getElementById('student-major').value.trim();
+      const className = document.getElementById('student-class').value.trim();
+
+      if (!name || !phone || !studentId || !major || !className) {
+        showToast('请填写完整信息', 'warning');
+        return;
+      }
+
+      if (!editId && !password) {
+        showToast('请设置密码', 'warning');
+        return;
+      }
+
+      if (!/^1[3-9]\d{9}$/.test(phone)) {
+        showToast('手机号格式不正确', 'warning');
+        return;
+      }
+
+      const token = SessionManager.getToken();
+
+      try {
+        let url, method, body;
+
+        if (editId) {
+          // Edit
+          url = `/api/admins/students/${editId}`;
+          method = 'PUT';
+          body = JSON.stringify({ name, phone, studentId, major, class: className });
+        } else {
+          // Add
+          url = '/api/admins/students';
+          method = 'POST';
+          body = JSON.stringify({ name, phone, password, studentId, major, class: className });
+        }
+
+        const response = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body
+        });
+
+        const result = await response.json();
+
+        if (result.code === 200) {
+          showToast(editId ? '更新成功' : '添加成功', 'success');
+          closeStudentModal();
+          loadStudents(studentsCurrentPage);
+        } else {
+          showToast(result.error || result.message || '操作失败', 'error');
+        }
+      } catch (error) {
+        console.error('Submit failed:', error);
+        showToast('操作失败，请稍后重试', 'error');
+      }
+    }
+
+    // Delete Modal
+    function openDeleteModal(id, name) {
+      deleteTargetId = id;
+      document.getElementById('delete-message').innerHTML = `确定要删除学生 <strong>${escapeHtml(name)}</strong> 吗？此操作不可恢复。`;
+      document.getElementById('delete-modal').classList.add('show');
+    }
+
+    function closeDeleteModal() {
+      deleteTargetId = null;
+      document.getElementById('delete-modal').classList.remove('show');
+    }
+
+    async function confirmDelete() {
+      if (!deleteTargetId) return;
+
+      const token = SessionManager.getToken();
+
+      try {
+        const response = await fetch(`/api/admins/students/${deleteTargetId}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const result = await response.json();
+
+        if (result.code === 200) {
+          showToast('删除成功', 'success');
+          closeDeleteModal();
+          loadStudents(1);
+        } else {
+          showToast(result.error || result.message || '删除失败', 'error');
+        }
+      } catch (error) {
+        console.error('Delete failed:', error);
+        showToast('删除失败，请稍后重试', 'error');
+      }
+    }
+
+    // Reset Password Modal
+    function openResetPasswordModal(id, name) {
+      resetTargetId = id;
+      document.getElementById('reset-password-message').innerHTML = `确定要将学生 <strong>${escapeHtml(name)}</strong> 的密码重置为 <strong>123456</strong> 吗？`;
+      document.getElementById('reset-password-modal').classList.add('show');
+    }
+
+    function closeResetPasswordModal() {
+      resetTargetId = null;
+      document.getElementById('reset-password-modal').classList.remove('show');
+    }
+
+    async function confirmResetPassword() {
+      if (!resetTargetId) return;
+
+      const token = SessionManager.getToken();
+
+      try {
+        const response = await fetch(`/api/admins/students/${resetTargetId}/reset-password`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({ newPassword: '123456' })
+        });
+
+        const result = await response.json();
+
+        if (result.code === 200) {
+          showToast('密码重置成功', 'success');
+          closeResetPasswordModal();
+        } else {
+          showToast(result.error || result.message || '重置失败', 'error');
+        }
+      } catch (error) {
+        console.error('Reset password failed:', error);
+        showToast('重置失败，请稍后重试', 'error');
+      }
+    }
+
+    // Load Logs
+    async function loadLogs(page = 1) {
+      logsCurrentPage = page;
+      const tbody = document.getElementById('logs-tbody');
+      const token = SessionManager.getToken();
+
+      try {
+        let url = `/api/admins/logs?page=${page}&pageSize=${pageSize}`;
+        if (logKeyword) {
+          url += `&keyword=${encodeURIComponent(logKeyword)}`;
+        }
+
+        const response = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (result.code === 200) {
+          const { list, total, page: currentPage, pageSize: size } = result.data;
+          
+          if (list.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">📭</div>
+                    <div>暂无日志数据</div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = list.map(log => `
+              <tr>
+                <td><strong>${escapeHtml(log.adminName)}</strong></td>
+                <td>
+                  <span class="badge ${getActionBadgeType(log.action)}">${getActionLabel(log.action)}</span>
+                </td>
+                <td>
+                  <div style="max-width: 300px; word-break: break-all;">
+                    ${escapeHtml(log.details ? JSON.stringify(log.details) : '-')}
+                  </div>
+                </td>
+                <td>${formatDate(log.createdAt)}</td>
+              </tr>
+            `).join('');
+          }
+
+          renderLogsPagination(total, currentPage, size);
+        }
+      } catch (error) {
+        console.error('Load logs failed:', error);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="4">
+              <div class="empty-state">
+                <div class="empty-state-icon">❌</div>
+                <div>加载失败，请稍后重试</div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Get Action Label
+    function getActionLabel(action) {
+      const labels = {
+        'add_student': '添加学生',
+        'update_student': '编辑学生',
+        'delete_student': '删除学生',
+        'reset_password': '重置密码'
+      };
+      return labels[action] || action;
+    }
+
+    // Get Action Badge Type
+    function getActionBadgeType(action) {
+      const types = {
+        'add_student': 'badge-success',
+        'update_student': 'badge-primary',
+        'delete_student': 'badge-primary',
+        'reset_password': 'badge-success'
+      };
+      return types[action] || 'badge-primary';
+    }
+
+    // Render Logs Pagination
+    function renderLogsPagination(total, currentPage, size) {
+      const container = document.getElementById('logs-pagination');
+      const totalPages = Math.ceil(total / size);
+
+      if (totalPages <= 1) {
+        container.innerHTML = `<span class="pagination-info">共 ${total} 条记录</span>`;
+        return;
+      }
+
+      let html = `<span class="pagination-info">共 ${total} 条记录，第 ${currentPage}/${totalPages} 页</span>`;
+      html += `<button class="pagination-btn" onclick="loadLogs(1)" ${currentPage === 1 ? 'disabled' : ''}>首页</button>`;
+      html += `<button class="pagination-btn" onclick="loadLogs(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
+
+      const startPage = Math.max(1, currentPage - 2);
+      const endPage = Math.min(totalPages, currentPage + 2);
+
+      for (let i = startPage; i <= endPage; i++) {
+        html += `<button class="pagination-btn ${i === currentPage ? 'active' : ''}" onclick="loadLogs(${i})">${i}</button>`;
+      }
+
+      html += `<button class="pagination-btn" onclick="loadLogs(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
+      html += `<button class="pagination-btn" onclick="loadLogs(${totalPages})" ${currentPage === totalPages ? 'disabled' : ''}>末页</button>`;
+
+      container.innerHTML = html;
+    }
+
+    // Search Logs
+    function searchLogs() {
+      logKeyword = document.getElementById('log-search').value.trim();
+      loadLogs(1);
+    }
+
+    // Reset Log Search
+    function resetLogSearch() {
+      document.getElementById('log-search').value = '';
+      logKeyword = '';
+      loadLogs(1);
+    }
+
+    // ============================================================
+    // Assignment Management
+    // ============================================================
+
+    let allTeachers = [];
+    let allAssignments = [];
+    let unassignedStudents = [];
+    let selectedStudentIds = [];
+    let unassignTargetId = null;
+
+    // Load all assignment related data
+    async function loadAssignmentData() {
+      await Promise.all([
+        loadTeachers(),
+        loadAssignments()
+      ]);
+    }
+
+    // Load teachers
+    async function loadTeachers() {
+      const token = SessionManager.getToken();
+      try {
+        const response = await fetch('/api/admins/teachers', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (result.code === 200) {
+          allTeachers = result.data;
+
+          // Update both selects
+          const filterSelect = document.getElementById('assign-teacher-select');
+          const modalSelect = document.getElementById('modal-assign-teacher');
+
+          if (filterSelect) {
+            filterSelect.innerHTML = '<option value="">请选择教师...</option>' +
+              allTeachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)} - ${escapeHtml(t.department || '')}</option>`).join('');
+          }
+
+          if (modalSelect) {
+            modalSelect.innerHTML = '<option value="">请选择教师...</option>' +
+              allTeachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)} - ${escapeHtml(t.department || '')}</option>`).join('');
+          }
+        }
+      } catch (error) {
+        console.error('Load teachers failed:', error);
+      }
+    }
+
+    // Load assignments
+    async function loadAssignments() {
+      const token = SessionManager.getToken();
+      const tbody = document.getElementById('assignments-tbody');
+
+      try {
+        const response = await fetch('/api/admins/assignments', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (result.code === 200) {
+          allAssignments = result.data;
+
+          // Get filter value
+          const filterTeacherId = document.getElementById('assign-teacher-select').value;
+
+          // Filter assignments
+          let filteredAssignments = allAssignments;
+          if (filterTeacherId) {
+            filteredAssignments = allAssignments.filter(a => String(a.teacher_id) === String(filterTeacherId));
+          }
+
+          if (filteredAssignments.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-state-icon">📋</div>
+                    <div>暂无分配记录</div>
+                  </div>
+                </td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML = filteredAssignments.map(assignment => `
+              <tr>
+                <td><strong>${escapeHtml(assignment.teacher_name)}</strong></td>
+                <td>${escapeHtml(assignment.student_name)}</td>
+                <td><span class="badge badge-primary">${escapeHtml(assignment.student_number)}</span></td>
+                <td>${escapeHtml(assignment.major)}</td>
+                <td>${escapeHtml(assignment.class)}</td>
+                <td>
+                  <button class="btn btn-danger btn-sm" onclick="openUnassignModal('${assignment.id}', '${escapeHtml(assignment.student_name)}', '${escapeHtml(assignment.teacher_name)}')">取消分配</button>
+                </td>
+              </tr>
+            `).join('');
+          }
+        }
+      } catch (error) {
+        console.error('Load assignments failed:', error);
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6">
+              <div class="empty-state">
+                <div class="empty-state-icon">❌</div>
+                <div>加载失败</div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }
+    }
+
+    // Open assign modal
+    async function openAssignModal() {
+      document.getElementById('assign-modal').classList.add('show');
+      selectedStudentIds = [];
+      updateSelectedCount();
+      await loadUnassignedStudents();
+    }
+
+    // Close assign modal
+    function closeAssignModal() {
+      document.getElementById('assign-modal').classList.remove('show');
+    }
+
+    // Load unassigned students
+    async function loadUnassignedStudents() {
+      const token = SessionManager.getToken();
+      const container = document.getElementById('unassigned-students-list');
+
+      try {
+        const response = await fetch('/api/admins/students/unassigned', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const result = await response.json();
+
+        if (result.code === 200) {
+          unassignedStudents = result.data;
+
+          if (unassignedStudents.length === 0) {
+            container.innerHTML = '<p style="color: #666; text-align: center;">所有学生都已分配</p>';
+          } else {
+            container.innerHTML = unassignedStudents.map(student => `
+              <div style="padding: 8px; border-bottom: 1px solid #eee; display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" 
+                  id="student-${student.id}" 
+                  value="${student.id}"
+                  onchange="toggleStudentSelection('${student.id}')"
+                  ${selectedStudentIds.includes(String(student.id)) ? 'checked' : ''}>
+                <label for="student-${student.id}" style="flex: 1; cursor: pointer; margin: 0;">
+                  <strong>${escapeHtml(student.name)}</strong> 
+                  (${escapeHtml(student.student_id)}) - 
+                  ${escapeHtml(student.major || '')} - 
+                  ${escapeHtml(student.class || '')}
+                </label>
+              </div>
+            `).join('');
+          }
+        }
+      } catch (error) {
+        console.error('Load unassigned students failed:', error);
+        container.innerHTML = '<p style="color: #e53935; text-align: center;">加载失败</p>';
+      }
+    }
+
+    // Toggle student selection
+    function toggleStudentSelection(studentId) {
+      const index = selectedStudentIds.indexOf(String(studentId));
+      if (index > -1) {
+        selectedStudentIds.splice(index, 1);
+      } else {
+        selectedStudentIds.push(String(studentId));
+      }
+      updateSelectedCount();
+    }
+
+    // Toggle all students
+    function toggleAllStudents() {
+      const btn = document.getElementById('toggle-all-btn');
+      
+      if (selectedStudentIds.length === unassignedStudents.length) {
+        // Deselect all
+        selectedStudentIds = [];
+        btn.textContent = '全选';
+      } else {
+        // Select all
+        selectedStudentIds = unassignedStudents.map(s => String(s.id));
+        btn.textContent = '取消全选';
+      }
+
+      // Update checkboxes
+      unassignedStudents.forEach(student => {
+        const checkbox = document.getElementById(`student-${student.id}`);
+        if (checkbox) {
+          checkbox.checked = selectedStudentIds.includes(String(student.id));
+        }
+      });
+
+      updateSelectedCount();
+    }
+
+    // Update selected count
+    function updateSelectedCount() {
+      document.getElementById('selected-count').textContent = `已选择 ${selectedStudentIds.length} 名学生`;
+      
+      const btn = document.getElementById('toggle-all-btn');
+      if (selectedStudentIds.length === unassignedStudents.length && unassignedStudents.length > 0) {
+        btn.textContent = '取消全选';
+      } else {
+        btn.textContent = '全选';
+      }
+    }
+
+    // Submit assign form
+    async function submitAssignForm() {
+      const teacherId = document.getElementById('modal-assign-teacher').value;
+
+      if (!teacherId) {
+        showToast('请选择教师', 'warning');
+        return;
+      }
+
+      if (selectedStudentIds.length === 0) {
+        showToast('请选择要分配的学生', 'warning');
+        return;
+      }
+
+      const token = SessionManager.getToken();
+
+      try {
+        const response = await fetch('/api/admins/assignments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            teacherId: parseInt(teacherId),
+            studentIds: selectedStudentIds.map(id => parseInt(id))
+          })
+        });
+
+        const result = await response.json();
+
+        if (result.code === 200) {
+          showToast(result.message || '分配成功', 'success');
+          closeAssignModal();
+          loadAssignments();
+        } else {
+          showToast(result.error || result.message || '分配失败', 'error');
+        }
+      } catch (error) {
+        console.error('Assign failed:', error);
+        showToast('分配失败，请稍后重试', 'error');
+      }
+    }
+
+    // Open unassign modal
+    function openUnassignModal(assignmentId, studentName, teacherName) {
+      unassignTargetId = assignmentId;
+      document.getElementById('unassign-message').textContent = 
+        `确定要取消学生 "${studentName}" 与教师 "${teacherName}" 的分配吗？`;
+      document.getElementById('unassign-modal').classList.add('show');
+    }
+
+    // Close unassign modal
+    function closeUnassignModal() {
+      unassignTargetId = null;
+      document.getElementById('unassign-modal').classList.remove('show');
+    }
+
+    // Confirm unassign
+    async function confirmUnassign() {
+      if (!unassignTargetId) return;
+
+      const token = SessionManager.getToken();
+
+      try {
+        const response = await fetch(`/api/admins/assignments/${unassignTargetId}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+
+        const result = await response.json();
+
+        if (result.code === 200) {
+          showToast(result.message || '取消分配成功', 'success');
+          closeUnassignModal();
+          loadAssignments();
+        } else {
+          showToast(result.error || result.message || '取消失败', 'error');
+        }
+      } catch (error) {
+        console.error('Unassign failed:', error);
+        showToast('取消失败，请稍后重试', 'error');
+      }
+    }
+
+    // Check Login
+    function checkLoginStatus() {
+      if (!SessionManager.init()) {
+        return false;
+      }
+
+      const user = SessionManager.getUserInfo();
+      if (user && user.name) {
+        document.getElementById('admin-name').textContent = `欢迎，${user.name}`;
+      }
+
+      return true;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      if (checkLoginStatus()) {
+        loadDashboard();
+        
+        // Add filter change listener
+        const filterSelect = document.getElementById('assign-teacher-select');
+        if (filterSelect) {
+          filterSelect.addEventListener('change', () => {
+            loadAssignments();
+          });
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

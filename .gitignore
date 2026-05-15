@@ -1,0 +1,45 @@
+
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary files
+temp/
+tmp/
+*.tmp
+
+# Uploads (keep in production but not in git)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Testing
+coverage/
+
+# Misc
+*.pid
+*.seed
+*.pid.lock
+密码本.txt

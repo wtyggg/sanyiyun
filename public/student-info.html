@@ -1,0 +1,454 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 个人信息</title>
+    <style>
+        :root {
+            --primary-color: #c6000b;
+            --primary-hover: #ce120b;
+            --white: #ffffff;
+            --neutral-black: #333333;
+            --neutral-gray-dark: #666666;
+            --neutral-gray-medium: #999999;
+            --neutral-gray-light: #f6f6f6;
+            --disabled-gray: #b3b3b3;
+            --border-radius-sm: 0.22rem;
+            --border-radius-md: 0.27rem;
+            --border-radius-lg: 0.4rem;
+            --box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.13);
+            --transition: All 0.3s ease-in-out;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px; line-height: 1.5; color: var(--neutral-black);
+            background-color: var(--neutral-gray-light); min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--primary-color); color: var(--white);
+            padding: 16px 20px; box-shadow: 0rem 0.21rem 0.22rem rgba(0,0,0,0.08);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .header-container {
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 800px; margin: 0 auto;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        .back-btn {
+            padding: 6px 14px; border: 1px solid rgba(255,255,255,0.6);
+            border-radius: var(--border-radius-sm); background: transparent;
+            color: var(--white); cursor: pointer; font-size: 14px;
+            transition: var(--transition);
+        }
+        .back-btn:hover { background-color: rgba(255,255,255,0.15); }
+
+        .header-title { font-size: 18px; font-weight: bold; }
+
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-name { font-size: 14px; }
+
+        .main-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .page-title { font-size: 22px; font-weight: bold; margin-bottom: 24px; color: var(--neutral-black); }
+
+        .info-card {
+            background-color: var(--white); border-radius: 8px;
+            box-shadow: var(--box-shadow); padding: 24px; margin-bottom: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 17px; font-weight: 600; margin-bottom: 20px; color: var(--neutral-black);
+            border-bottom: 1px solid var(--neutral-gray-light); padding-bottom: 14px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .edit-link {
+            font-size: 13px; color: var(--primary-color); cursor: pointer;
+            text-decoration: none; font-weight: 400;
+        }
+        .edit-link:hover { text-decoration: underline; }
+
+        .info-item {
+            display: flex; margin-bottom: 14px; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid #f5f5f5;
+        }
+        .info-item:last-child { border-bottom: none; }
+
+        .info-label {
+            width: 100px; font-size: 14px; color: var(--neutral-gray-dark);
+            font-weight: 500; flex-shrink: 0;
+        }
+
+        .info-value { flex: 1; font-size: 14px; color: var(--neutral-black); }
+
+        .info-input {
+            flex: 1; padding: 8px 12px; border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm); font-size: 14px;
+            transition: var(--transition); outline: none;
+        }
+        .info-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198,0,11,0.1);
+        }
+        .info-input:disabled { background-color: var(--neutral-gray-light); cursor: not-allowed; }
+
+        .btn {
+            display: inline-block; padding: 10px 22px; border: none;
+            border-radius: var(--border-radius-sm); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary {
+            background-color: var(--white); color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-secondary:hover { background-color: var(--primary-color); color: var(--white); }
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5); z-index: 2000;
+            align-items: center; justify-content: center;
+        }
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background-color: var(--white); border-radius: 8px; padding: 24px;
+            width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+        .modal-title { font-size: 18px; font-weight: bold; }
+        .modal-close {
+            background: none; border: none; font-size: 24px;
+            cursor: pointer; color: var(--neutral-gray-medium); line-height: 1;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; margin-bottom: 6px; font-size: 14px;
+            color: var(--neutral-black); font-weight: 500;
+        }
+        .form-group input {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm); font-size: 14px;
+            transition: var(--transition); outline: none;
+        }
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198,0,11,0.1);
+        }
+
+        .toast {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            background-color: rgba(0,0,0,0.78); color: var(--white);
+            padding: 12px 28px; border-radius: var(--border-radius-md);
+            font-size: 14px; z-index: 3000; display: none; pointer-events: none;
+        }
+        .toast.show { display: block; animation: fadeInOut 2s ease-in-out; }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; }
+        }
+
+        .tag {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 12px; margin-right: 6px;
+        }
+        .tag-primary { background-color: rgba(198,0,11,0.1); color: var(--primary-color); }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 12px; }
+            .info-card { padding: 16px; }
+            .info-item { flex-direction: column; }
+            .info-label { width: 100%; margin-bottom: 4px; }
+            .btn-group { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <button class="back-btn" onclick="window.location.href='student.html'">← 返回</button>
+                <h1 class="header-title">个人信息</h1>
+            </div>
+            <div class="user-info">
+                <span class="user-name" id="headerUserName">学生</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <h2 class="page-title">个人资料</h2>
+
+        <div class="info-card" id="personal-info-section">
+            <h3>
+                个人基本信息
+                <span class="edit-link" id="editPersonalBtn">编辑</span>
+            </h3>
+            <div class="info-item">
+                <span class="info-label">姓名：</span>
+                <span class="info-value">张三</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">学号：</span>
+                <span class="info-value">2020010101</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">专业：</span>
+                <span class="info-value">计算机科学与技术</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">班级：</span>
+                <span class="info-value">2020级计算机1班</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">手机号：</span>
+                <span class="info-value">13800138000</span>
+            </div>
+        </div>
+
+        <div class="info-card" id="teacher-info-section">
+            <h3>指导教师信息</h3>
+            <div class="info-item">
+                <span class="info-label">教师姓名：</span>
+                <span class="info-value">李老师</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">职称：</span>
+                <span class="info-value">副教授</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">联系方式：</span>
+                <span class="info-value">13900139000</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">办公地点：</span>
+                <span class="info-value">教学楼A座301</span>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="editPersonalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">编辑个人信息</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <form id="personalForm">
+                <div class="form-group">
+                    <label for="editName">姓名</label>
+                    <input type="text" id="editName" value="张三">
+                </div>
+                <div class="form-group">
+                    <label for="editStudentId">学号</label>
+                    <input type="text" id="editStudentId" value="2020010101" disabled>
+                </div>
+                <div class="form-group">
+                    <label for="editMajor">专业</label>
+                    <input type="text" id="editMajor" value="计算机科学与技术">
+                </div>
+                <div class="form-group">
+                    <label for="editClass">班级</label>
+                    <input type="text" id="editClass" value="2020级计算机1班">
+                </div>
+                <div class="form-group">
+                    <label for="editPhone">手机号</label>
+                    <input type="tel" id="editPhone" value="13800138000">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/session-manager.js"></script>
+    <script>
+        let currentUserId = null;
+
+        var defaultPersonalData = {
+            name: '张三', studentId: '2020010101',
+            major: '计算机科学与技术', class: '2020级计算机1班', phone: '13800138000'
+        };
+
+        var defaultTeacherData = {
+            teacherName: '李老师', teacherTitle: '副教授',
+            teacherPhone: '13900139000', teacherOffice: '教学楼A座301'
+        };
+
+        function getStorageKey(type) {
+            return 'student_' + type + '_' + (currentUserId || 'default');
+        }
+
+        function loadFromStorage(type) {
+            var key = getStorageKey(type);
+            var data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+
+        function saveToStorage(type, data) {
+            var key = getStorageKey(type);
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 2000);
+        }
+
+        function renderPersonalInfo(data) {
+            var section = document.getElementById('personal-info-section');
+            var values = section.querySelectorAll('.info-value');
+            if (values[0]) values[0].textContent = data.name;
+            if (values[1]) values[1].textContent = data.studentId;
+            if (values[2]) values[2].textContent = data.major;
+            if (values[3]) values[3].textContent = data.class;
+            if (values[4]) values[4].textContent = data.phone;
+        }
+
+        function renderTeacherInfo(data) {
+            var section = document.getElementById('teacher-info-section');
+            var values = section.querySelectorAll('.info-value');
+            if (values[0]) values[0].textContent = data.teacherName;
+            if (values[1]) values[1].textContent = data.teacherTitle;
+            if (values[2]) values[2].textContent = data.teacherPhone;
+            if (values[3]) values[3].textContent = data.teacherOffice;
+        }
+
+        function openEditModal() {
+            var personalData = loadFromStorage('personal') || defaultPersonalData;
+            document.getElementById('editName').value = personalData.name;
+            document.getElementById('editStudentId').value = personalData.studentId;
+            document.getElementById('editMajor').value = personalData.major;
+            document.getElementById('editClass').value = personalData.class;
+            document.getElementById('editPhone').value = personalData.phone;
+            document.getElementById('editPersonalModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('editPersonalModal').classList.remove('show');
+        }
+
+        function init() {
+            if (!SessionManager.init()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            var user = SessionManager.getUserInfo();
+            if (user) {
+                currentUserId = user.userId || user.studentId;
+                document.getElementById('headerUserName').textContent = user.name;
+            }
+            // 优先从服务器获取最新学生信息
+            var token = SessionManager.getToken();
+            if (token && currentUserId) {
+                fetch('/api/students/profile', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token
+                    }
+                })
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.code === 200 && data.data) {
+                        var serverData = data.data;
+                        var personalData = {
+                            name: serverData.name,
+                            studentId: serverData.studentId,
+                            major: serverData.major,
+                            class: serverData.class,
+                            phone: serverData.phone
+                        };
+                        saveToStorage('personal', personalData);
+                        renderPersonalInfo(personalData);
+                        document.getElementById('headerUserName').textContent = serverData.name;
+                    } else {
+                        var cachedData = loadFromStorage('personal') || defaultPersonalData;
+                        renderPersonalInfo(cachedData);
+                    }
+                })
+                .catch(function() {
+                    var cachedData = loadFromStorage('personal') || defaultPersonalData;
+                    renderPersonalInfo(cachedData);
+                });
+            } else {
+                var fallbackData = loadFromStorage('personal') || defaultPersonalData;
+                renderPersonalInfo(fallbackData);
+            }
+            var teacherData = loadFromStorage('teacher') || defaultTeacherData;
+            renderTeacherInfo(teacherData);
+        }
+
+        document.getElementById('editPersonalBtn').addEventListener('click', openEditModal);
+        document.getElementById('closeModal').addEventListener('click', closeModal);
+        document.getElementById('cancelEditBtn').addEventListener('click', closeModal);
+
+        document.getElementById('editPersonalModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('personalForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var token = SessionManager.getToken();
+            var formData = {
+                name: document.getElementById('editName').value,
+                major: document.getElementById('editMajor').value,
+                class: document.getElementById('editClass').value
+            };
+
+            fetch('/api/students/profile', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.code === 200) {
+                    var personalData = {
+                        name: data.data.name,
+                        studentId: data.data.studentId,
+                        major: data.data.major,
+                        class: data.data.class,
+                        phone: data.data.phone
+                    };
+                    saveToStorage('personal', personalData);
+                    renderPersonalInfo(personalData);
+                    document.getElementById('headerUserName').textContent = data.data.name;
+                    closeModal();
+                    showToast('信息保存成功！');
+                } else {
+                    showToast('保存失败：' + (data.error || '未知错误'));
+                }
+            })
+            .catch(function(error) {
+                showToast('网络错误，请稍后重试');
+                console.error('更新个人信息失败:', error);
+            });
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>

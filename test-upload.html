@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试图片上传</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="file"] {
+            margin-bottom: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .response {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <h1>测试图片上传</h1>
+    <form id="uploadForm">
+        <div class="form-group">
+            <label for="images">选择图片:</label>
+            <input type="file" id="images" name="images" multiple accept="image/*">
+        </div>
+        <div class="form-group">
+            <label for="content">内容:</label>
+            <textarea id="content" name="content" rows="3" cols="50"></textarea>
+        </div>
+        <button type="submit">上传</button>
+    </form>
+    <div class="response" id="response"></div>
+
+    <script>
+        // 从localStorage获取token
+        const token = localStorage.getItem('token');
+        if (!token) {
+            document.getElementById('response').textContent = '请先登录获取token';
+        }
+
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            const images = document.getElementById('images').files;
+            const content = document.getElementById('content').value;
+            
+            // 添加图片
+            for (let i = 0; i < images.length; i++) {
+                formData.append('images', images[i]);
+            }
+            
+            // 添加其他参数
+            formData.append('latitude', 39.9042);
+            formData.append('longitude', 116.4074);
+            formData.append('address', '北京市海淀区');
+            formData.append('content', content);
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/students/checkin', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                document.getElementById('response').textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                document.getElementById('response').textContent = '错误: ' + error.message;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 实习信息</title>
+    <style>
+        :root {
+            --primary-color: #c6000b;
+            --primary-hover: #ce120b;
+            --white: #ffffff;
+            --neutral-black: #333333;
+            --neutral-gray-dark: #666666;
+            --neutral-gray-medium: #999999;
+            --neutral-gray-light: #f6f6f6;
+            --disabled-gray: #b3b3b3;
+            --border-radius-sm: 0.22rem;
+            --border-radius-md: 0.27rem;
+            --border-radius-lg: 0.4rem;
+            --box-shadow: 0px 0px 16px rgba(0,0,0,0.13);
+            --transition: All 0.3s ease-in-out;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px; line-height: 1.5; color: var(--neutral-black);
+            background-color: var(--neutral-gray-light); min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--primary-color); color: var(--white);
+            padding: 16px 20px; box-shadow: 0rem 0.21rem 0.22rem rgba(0,0,0,0.08);
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .header-container {
+            display: flex; justify-content: space-between; align-items: center;
+            max-width: 800px; margin: 0 auto;
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        .back-btn {
+            padding: 6px 14px; border: 1px solid rgba(255,255,255,0.6);
+            border-radius: var(--border-radius-sm); background: transparent;
+            color: var(--white); cursor: pointer; font-size: 14px;
+            transition: var(--transition);
+        }
+        .back-btn:hover { background-color: rgba(255,255,255,0.15); }
+
+        .header-title { font-size: 18px; font-weight: bold; }
+        .user-name { font-size: 14px; }
+
+        .main-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        .page-title { font-size: 22px; font-weight: bold; margin-bottom: 24px; color: var(--neutral-black); }
+
+        .info-card {
+            background-color: var(--white); border-radius: 8px;
+            box-shadow: var(--box-shadow); padding: 24px; margin-bottom: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 17px; font-weight: 600; margin-bottom: 20px; color: var(--neutral-black);
+            border-bottom: 1px solid var(--neutral-gray-light); padding-bottom: 14px;
+        }
+
+        .info-item {
+            display: flex; margin-bottom: 14px; align-items: center;
+            padding: 8px 0; border-bottom: 1px solid #f5f5f5;
+        }
+        .info-item:last-child { border-bottom: none; }
+
+        .info-label {
+            width: 100px; font-size: 14px; color: var(--neutral-gray-dark);
+            font-weight: 500; flex-shrink: 0;
+        }
+
+        .info-value { flex: 1; font-size: 14px; color: var(--neutral-black); }
+
+        .btn {
+            display: inline-block; padding: 10px 22px; border: none;
+            border-radius: var(--border-radius-sm); font-size: 14px; font-weight: 500;
+            cursor: pointer; transition: var(--transition);
+        }
+        .btn-primary { background-color: var(--primary-color); color: var(--white); }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-secondary {
+            background-color: var(--white); color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+        .btn-secondary:hover { background-color: var(--primary-color); color: var(--white); }
+        .btn-group { display: flex; gap: 12px; margin-top: 20px; }
+
+        .tag {
+            display: inline-block; padding: 3px 10px; border-radius: 12px;
+            font-size: 12px;
+        }
+        .tag-success { background-color: rgba(0,128,0,0.1); color: #008000; }
+        .tag-warning { background-color: rgba(255,165,0,0.1); color: #ffa500; }
+        .tag-primary { background-color: rgba(198,0,11,0.1); color: var(--primary-color); }
+
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0,0,0,0.5); z-index: 2000;
+            align-items: center; justify-content: center;
+        }
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background-color: var(--white); border-radius: 8px; padding: 24px;
+            width: 90%; max-width: 520px; max-height: 80vh; overflow-y: auto;
+        }
+        .modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; padding-bottom: 12px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+        .modal-title { font-size: 18px; font-weight: bold; }
+        .modal-close {
+            background: none; border: none; font-size: 24px;
+            cursor: pointer; color: var(--neutral-gray-medium); line-height: 1;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; margin-bottom: 6px; font-size: 14px;
+            color: var(--neutral-black); font-weight: 500;
+        }
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm); font-size: 14px;
+            transition: var(--transition); outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198,0,11,0.1);
+        }
+
+        .document-list {
+            background-color: var(--white); border-radius: 8px;
+            box-shadow: var(--box-shadow); overflow: hidden; margin-top: 20px;
+        }
+        .document-list .list-header {
+            padding: 14px 20px; background-color: var(--neutral-gray-light);
+            border-bottom: 1px solid var(--disabled-gray);
+            font-weight: 600; font-size: 14px;
+        }
+        .document-item {
+            display: flex; align-items: center; padding: 14px 20px;
+            border-bottom: 1px solid var(--neutral-gray-light); transition: var(--transition);
+        }
+        .document-item:hover { background-color: var(--neutral-gray-light); }
+        .document-item:last-child { border-bottom: none; }
+
+        .document-preview {
+            width: 56px; height: 56px; border-radius: 6px;
+            background-color: var(--neutral-gray-light);
+            display: flex; align-items: center; justify-content: center;
+            margin-right: 14px; overflow: hidden; flex-shrink: 0;
+        }
+        .document-preview img { width: 100%; height: 100%; object-fit: cover; }
+        .document-info { flex: 1; }
+        .document-name { font-size: 14px; font-weight: 500; color: var(--neutral-black); margin-bottom: 4px; }
+        .document-meta { font-size: 12px; color: var(--neutral-gray-medium); }
+        .document-actions { display: flex; gap: 8px; }
+
+        .appraisal-result {
+            background-color: var(--neutral-gray-light); border-radius: 6px;
+            padding: 16px; margin-top: 12px;
+        }
+        .appraisal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px;
+        }
+        .appraisal-score { font-size: 24px; font-weight: bold; color: var(--primary-color); }
+        .appraisal-comment { font-size: 14px; color: var(--neutral-gray-dark); line-height: 1.6; }
+        .appraisal-info { font-size: 12px; color: var(--neutral-gray-medium); margin-top: 8px; }
+
+        .toast {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+            background-color: rgba(0,0,0,0.78); color: var(--white);
+            padding: 12px 28px; border-radius: var(--border-radius-md);
+            font-size: 14px; z-index: 3000; display: none; pointer-events: none;
+        }
+        .toast.show { display: block; animation: fadeInOut 2s ease-in-out; }
+
+        @keyframes fadeInOut {
+            0% { opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .main-container { padding: 12px; }
+            .info-card { padding: 16px; }
+            .info-item { flex-direction: column; }
+            .info-label { width: 100%; margin-bottom: 4px; }
+            .btn-group { flex-direction: column; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <button class="back-btn" onclick="window.location.href='student.html'">← 返回</button>
+                <h1 class="header-title">实习信息</h1>
+            </div>
+            <span class="user-name" id="headerUserName">学生</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <h2 class="page-title">实习详情</h2>
+
+        <div class="info-card" id="internship-info-section">
+            <h3>实习信息</h3>
+            <div class="info-item">
+                <span class="info-label">实习企业：</span>
+                <span class="info-value">三一集团有限公司</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">实习岗位：</span>
+                <span class="info-value">前端开发实习生</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">实习时间：</span>
+                <span class="info-value">2023-07-01 至 2023-09-30</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">实习状态：</span>
+                <span class="info-value"><span class="tag tag-success" id="internshipStatus">进行中</span></span>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="editInternshipBtn">编辑信息</button>
+                <button class="btn btn-secondary" id="viewDocumentsBtn">查看文档</button>
+            </div>
+        </div>
+
+        <div class="document-list" id="documentList" style="display:none;">
+            <div class="list-header">已上传实习资料</div>
+            <div id="documentItems">
+                <div style="padding: 40px; text-align: center; color: var(--neutral-gray-medium);">暂无上传资料</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="editInternshipModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">编辑实习信息</h3>
+                <button class="modal-close" id="closeEditModal">&times;</button>
+            </div>
+            <form id="internshipForm">
+                <div class="form-group">
+                    <label for="companyName">企业名称</label>
+                    <input type="text" id="companyName" value="三一集团有限公司" required>
+                </div>
+                <div class="form-group">
+                    <label for="position">实习岗位</label>
+                    <input type="text" id="position" value="前端开发实习生" required>
+                </div>
+                <div class="form-group">
+                    <label for="startDate">开始日期</label>
+                    <input type="date" id="startDate" value="2023-07-01" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate">结束日期</label>
+                    <input type="date" id="endDate" value="2023-09-30" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">实习地址</label>
+                    <input type="text" id="address" value="长沙市三一工业园" required>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" id="cancelEditBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="documentDetailModal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="docDetailTitle">资料详情</h3>
+                <button class="modal-close" id="closeDocModal">&times;</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img id="docDetailImage" src="" style="max-width: 100%; max-height: 500px; border-radius: 5px;">
+            </div>
+            <div id="docDetailInfo" style="margin-bottom: 20px;"></div>
+            <div id="docAppraisalResult" style="display: none;">
+                <h4 style="margin-bottom: 12px; font-size: 16px;">鉴定结果</h4>
+                <div class="appraisal-result">
+                    <div class="appraisal-header">
+                        <span id="docAppraisalStatus">已通过</span>
+                        <span class="appraisal-score" id="docAppraisalScore">90</span>
+                    </div>
+                    <div class="appraisal-comment" id="docAppraisalComment"></div>
+                    <div class="appraisal-info" id="docAppraisalInfo"></div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" id="closeDocDetailBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/session-manager.js"></script>
+    <script src="js/image-utils.js"></script>
+    <script>
+        var currentDocuments = [];
+        var currentUserId = null;
+
+        var defaultInternshipData = {
+            companyName: '三一集团有限公司',
+            position: '前端开发实习生',
+            startDate: '2023-07-01',
+            endDate: '2023-09-30',
+            address: '长沙市三一工业园',
+            status: '进行中'
+        };
+
+        function getStorageKey(type) {
+            return 'student_' + type + '_' + (currentUserId || 'default');
+        }
+
+        function loadFromStorage(type) {
+            var key = getStorageKey(type);
+            var data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : null;
+        }
+
+        function saveToStorage(type, data) {
+            localStorage.setItem(getStorageKey(type), JSON.stringify(data));
+        }
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function() { toast.classList.remove('show'); }, 2000);
+        }
+
+        function renderInternshipInfo(data) {
+            var section = document.getElementById('internship-info-section');
+            var values = section.querySelectorAll('.info-value');
+            if (values[0]) values[0].textContent = data.companyName;
+            if (values[1]) values[1].textContent = data.position;
+            if (values[2]) values[2].textContent = data.startDate + ' 至 ' + data.endDate;
+            var statusEl = document.getElementById('internshipStatus');
+            if (statusEl) {
+                statusEl.textContent = data.status;
+                statusEl.className = 'tag ' + (data.status === '进行中' ? 'tag-success' : 'tag-warning');
+            }
+        }
+
+        function getDocuments() {
+            var token = SessionManager.getToken();
+            fetch('/api/students/documents', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.code === 200) {
+                    currentDocuments = data.data;
+                    renderDocuments(data.data);
+                } else {
+                    showToast(data.message || '获取资料失败');
+                }
+            })
+            .catch(function(error) {
+                console.error('获取资料列表失败:', error);
+            });
+        }
+
+        function renderDocuments(documents) {
+            var list = document.getElementById('documentList');
+            var items = document.getElementById('documentItems');
+            list.style.display = 'block';
+
+            if (!documents || documents.length === 0) {
+                items.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--neutral-gray-medium);">暂无上传资料</div>';
+                return;
+            }
+
+            items.innerHTML = documents.map(function(doc) {
+                var statusClass = 'tag-warning';
+                if (doc.status === 'approved') statusClass = 'tag-success';
+                if (doc.status === 'rejected') statusClass = 'tag-primary';
+                var imgUrl = fixImageUrl(doc.fileUrl);
+
+                return '<div class="document-item" data-id="' + doc.id + '">' +
+                    '<div class="document-preview">' +
+                        '<img src="' + imgUrl + '" alt="' + doc.fileName + '" ' +
+                            'onclick="viewDocument(\'' + doc.id + '\')" style="cursor:pointer;" ' +
+                            'onerror="this.src=\'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>\'">' +
+                    '</div>' +
+                    '<div class="document-info">' +
+                        '<div class="document-name">' + doc.typeName + ' - ' + doc.fileName + '</div>' +
+                        '<div class="document-meta">上传时间：' + formatDate(doc.createdAt) +
+                            '<span class="tag ' + statusClass + '" style="margin-left:8px;">' + doc.statusName + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="document-actions">' +
+                        '<button class="btn btn-secondary" onclick="viewDocument(\'' + doc.id + '\')">查看</button>' +
+                    '</div>' +
+                '</div>';
+            }).join('');
+
+            document.getElementById('documentList').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function viewDocument(docId) {
+            var doc = currentDocuments.find(function(d) { return d.id === docId; });
+            if (!doc) { showToast('未找到该资料'); return; }
+
+            var imgUrl = fixImageUrl(doc.fileUrl);
+            document.getElementById('docDetailTitle').textContent = doc.typeName + ' - ' + doc.fileName;
+            document.getElementById('docDetailImage').src = imgUrl;
+            document.getElementById('docDetailImage').onclick = function() { window.open(imgUrl, '_blank'); };
+            document.getElementById('docDetailImage').style.cursor = 'pointer';
+
+            var statusClass = 'tag-warning';
+            if (doc.status === 'approved') statusClass = 'tag-success';
+            if (doc.status === 'rejected') statusClass = 'tag-primary';
+
+            document.getElementById('docDetailInfo').innerHTML =
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                    '<span>状态：<span class="tag ' + statusClass + '">' + doc.statusName + '</span></span>' +
+                    '<span style="color:#999; font-size:12px;">上传时间：' + formatDate(doc.createdAt) + '</span>' +
+                '</div>';
+
+            var appraisalResult = document.getElementById('docAppraisalResult');
+            if (doc.status !== 'pending') {
+                appraisalResult.style.display = 'block';
+                document.getElementById('docAppraisalStatus').textContent = doc.statusName;
+                document.getElementById('docAppraisalScore').textContent = doc.score || '-';
+                document.getElementById('docAppraisalComment').textContent = doc.comment || '暂无评语';
+                if (doc.teacherName && doc.appraisedAt) {
+                    document.getElementById('docAppraisalInfo').textContent =
+                        '鉴定人：' + doc.teacherName + ' | 鉴定时间：' + formatDate(doc.appraisedAt);
+                } else {
+                    document.getElementById('docAppraisalInfo').textContent = '';
+                }
+            } else {
+                appraisalResult.style.display = 'none';
+            }
+
+            document.getElementById('documentDetailModal').classList.add('show');
+        }
+
+        function closeDocModal() { document.getElementById('documentDetailModal').classList.remove('show'); }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            var date = new Date(dateStr);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0') + ' ' +
+                String(date.getHours()).padStart(2, '0') + ':' +
+                String(date.getMinutes()).padStart(2, '0');
+        }
+
+        function openEditModal() {
+            var internshipData = loadFromStorage('internship') || defaultInternshipData;
+            document.getElementById('companyName').value = internshipData.companyName;
+            document.getElementById('position').value = internshipData.position;
+            document.getElementById('startDate').value = internshipData.startDate;
+            document.getElementById('endDate').value = internshipData.endDate;
+            document.getElementById('address').value = internshipData.address;
+            document.getElementById('editInternshipModal').classList.add('show');
+        }
+
+        function closeEditModal() { document.getElementById('editInternshipModal').classList.remove('show'); }
+
+        function init() {
+            if (!SessionManager.init()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            var user = SessionManager.getUserInfo();
+            if (user) {
+                currentUserId = user.userId || user.studentId;
+                document.getElementById('headerUserName').textContent = user.name;
+            }
+            var internshipData = loadFromStorage('internship') || defaultInternshipData;
+            renderInternshipInfo(internshipData);
+            getDocuments();
+        }
+
+        document.getElementById('editInternshipBtn').addEventListener('click', openEditModal);
+        document.getElementById('viewDocumentsBtn').addEventListener('click', getDocuments);
+        document.getElementById('closeEditModal').addEventListener('click', closeEditModal);
+        document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+        document.getElementById('closeDocModal').addEventListener('click', closeDocModal);
+        document.getElementById('closeDocDetailBtn').addEventListener('click', closeDocModal);
+
+        document.getElementById('editInternshipModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+        document.getElementById('documentDetailModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDocModal();
+        });
+
+        document.getElementById('internshipForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var token = SessionManager.getToken();
+            var formData = {
+                companyName: document.getElementById('companyName').value,
+                position: document.getElementById('position').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                address: document.getElementById('address').value
+            };
+
+            fetch('/api/students/internship', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.code === 200) {
+                    var internshipData = {
+                        companyName: data.data.companyName,
+                        position: data.data.position,
+                        startDate: data.data.startDate,
+                        endDate: data.data.endDate,
+                        address: data.data.address,
+                        status: '进行中'
+                    };
+                    saveToStorage('internship', internshipData);
+                    renderInternshipInfo(internshipData);
+                    closeEditModal();
+                    showToast('实习信息保存成功！');
+                } else {
+                    showToast('保存失败：' + (data.error || '未知错误'));
+                }
+            })
+            .catch(function(error) {
+                showToast('网络错误，请稍后重试');
+                console.error('保存实习信息失败:', error);
+            });
+        });
+
+        window.onload = init;
+    </script>
+</body>
+</html>

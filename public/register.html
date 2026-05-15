@@ -1,0 +1,252 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三一职院云就业平台 - 注册</title>
+  <style>
+    :root{--primary-color:#c6000b;--primary-hover:#ce120b;--primary-dark:#e60012;--white:#fff;--black:#000;--neutral-black:#333;--neutral-gray-dark:#666;--neutral-gray-medium:#999;--neutral-gray-light:#f6f6f6;--disabled-gray:#b3b3b3;--border-radius-sm:0.22rem;--border-radius-md:0.27rem;--border-radius-lg:0.4rem;--box-shadow:0px 0px 16px rgba(0,0,0,0.13);--transition:All 0.3s ease-in-out}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.5;color:var(--neutral-black);background:var(--neutral-gray-light)}
+    .register-container{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .register-card{background:var(--white);border-radius:5px;box-shadow:var(--box-shadow);padding:40px;width:100%;max-width:460px}
+    .register-logo{text-align:center;margin-bottom:28px}
+    .register-logo h1{font-size:22px;font-weight:bold;color:var(--primary-color)}
+    .register-logo p{font-size:13px;color:var(--neutral-gray-medium);margin-top:6px}
+    .register-form{margin-bottom:20px}
+    .form-group{margin-bottom:18px}
+    .form-group label{display:block;margin-bottom:6px;font-size:13px;color:var(--neutral-black);font-weight:500}
+    .form-group input,.form-group select{width:100%;height:44px;padding:0 14px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);font-size:14px;transition:var(--transition);outline:none;font-family:inherit}
+    .form-group input:focus,.form-group select:focus{border-color:var(--primary-color);box-shadow:0 0 0 2px rgba(198,0,11,0.1)}
+    .form-group input::placeholder{color:var(--neutral-gray-medium)}
+    .input-with-dropdown{position:relative;display:flex;align-items:stretch}
+    .input-with-dropdown input{flex:1;border-top-right-radius:0;border-bottom-right-radius:0}
+    .input-with-dropdown .dropdown-trigger{display:flex;align-items:center;justify-content:center;gap:4px;min-width:70px;height:44px;padding:0 10px;background:var(--white);border:1px solid var(--disabled-gray);border-left:none;border-radius:0 var(--border-radius-sm) var(--border-radius-sm) 0;cursor:pointer;font-size:13px;color:var(--neutral-black);transition:var(--transition);white-space:nowrap;user-select:none}
+    .input-with-dropdown .dropdown-trigger:hover{background:var(--neutral-gray-light)}
+    .input-with-dropdown .dropdown-trigger .arrow{font-size:10px;color:var(--neutral-gray-medium);transition:transform 0.2s}
+    .input-with-dropdown .dropdown-trigger.open .arrow{transform:rotate(180deg)}
+    .dropdown-menu{display:none;position:absolute;top:48px;right:0;min-width:110px;background:var(--white);border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);box-shadow:0 4px 16px rgba(0,0,0,0.12);z-index:100;overflow:hidden}
+    .dropdown-menu.show{display:block}
+    .dropdown-menu .dropdown-item{padding:10px 14px;cursor:pointer;font-size:13px;color:var(--neutral-black);transition:background 0.15s;display:flex;align-items:center;gap:6px}
+    .dropdown-menu .dropdown-item:hover{background:var(--neutral-gray-light)}
+    .dropdown-menu .dropdown-item.active{color:var(--primary-color);font-weight:600;background:rgba(198,0,11,0.05)}
+    .dropdown-menu .dropdown-item .dot{width:6px;height:6px;border-radius:50%;background:var(--primary-color);opacity:0}
+    .dropdown-menu .dropdown-item.active .dot{opacity:1}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .code-input-group{display:flex;gap:10px}
+    .code-input-group input{flex:1}
+    .send-code-btn{height:44px;padding:0 14px;background:var(--primary-color);color:var(--white);border:none;border-radius:var(--border-radius-sm);cursor:pointer;font-size:13px;white-space:nowrap;transition:var(--transition)}
+    .send-code-btn:hover{background:var(--primary-hover)}
+    .send-code-btn:disabled{background:var(--disabled-gray);cursor:not-allowed}
+    .error-message{color:var(--primary-color);font-size:12px;margin-top:4px;display:none}
+    .form-group.has-error .error-message{display:block}
+    .form-group.has-error input{border-color:var(--primary-color)}
+    .role-fields{display:none;animation:fadeIn 0.25s}
+    .role-fields.active{display:block}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+    .register-btn{width:100%;height:48px;background:var(--primary-color);color:var(--white);border:none;border-radius:var(--border-radius-sm);font-size:16px;font-weight:500;cursor:pointer;transition:var(--transition);margin-bottom:20px}
+    .register-btn:hover{background:var(--primary-hover)}
+    .register-btn.loading{opacity:0.6;cursor:not-allowed}
+    .login-link{text-align:center;font-size:13px;color:var(--neutral-gray-medium)}
+    .login-link a{color:var(--primary-color);text-decoration:none;transition:var(--transition)}
+    .login-link a:hover{text-decoration:underline}
+    .toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.75);color:var(--white);padding:12px 28px;border-radius:var(--border-radius-sm);font-size:14px;z-index:2000;pointer-events:none;opacity:0;transition:opacity 0.3s}
+    .toast.show{opacity:1}
+    @media(max-width:480px){.register-card{padding:28px 18px}}
+  </style>
+</head>
+<body>
+<div class="register-container">
+  <div class="register-card">
+    <div class="register-logo">
+      <h1>三一职院云就业平台</h1>
+      <p>创建您的账号</p>
+    </div>
+    <form class="register-form" id="registerForm">
+      <div class="form-group">
+        <label for="name">姓名</label>
+        <div class="input-with-dropdown">
+          <input type="text" id="name" placeholder="请输入真实姓名">
+          <div class="dropdown-trigger" id="roleTrigger">
+            <span id="roleLabel">学生</span>
+            <span class="arrow">▼</span>
+          </div>
+          <div class="dropdown-menu" id="roleDropdown">
+            <div class="dropdown-item active" data-role="student"><span class="dot"></span>学生</div>
+            <div class="dropdown-item" data-role="teacher"><span class="dot"></span>教师</div>
+            <div class="dropdown-item" data-role="admin"><span class="dot"></span>管理员</div>
+            <div class="dropdown-item" data-role="company"><span class="dot"></span>企业</div>
+          </div>
+        </div>
+        <div class="error-message" id="nameError">请输入姓名</div>
+      </div>
+
+      <!-- 学生专属字段 -->
+      <div class="role-fields active" id="studentFields">
+        <div class="form-row">
+          <div class="form-group"><label for="studentId">学号</label><input type="text" id="studentId" placeholder="请输入学号"><div class="error-message">请输入学号</div></div>
+          <div class="form-group"><label for="major">专业</label><input type="text" id="major" placeholder="如：计算机科学与技术"></div>
+        </div>
+        <div class="form-group"><label for="class">班级</label><input type="text" id="className" placeholder="如：2020级计算机1班"></div>
+      </div>
+
+      <!-- 教师专属字段 -->
+      <div class="role-fields" id="teacherFields">
+        <div class="form-row">
+          <div class="form-group"><label for="teacherId">工号</label><input type="text" id="teacherId" placeholder="请输入工号"><div class="error-message">请输入工号</div></div>
+          <div class="form-group"><label for="department">院系</label><input type="text" id="department" placeholder="如：计算机学院"></div>
+        </div>
+      </div>
+
+      <!-- 管理员专属字段 -->
+      <div class="role-fields" id="adminFields">
+        <div class="form-group"><label for="adminId">管理员编号</label><input type="text" id="adminId" placeholder="请输入管理员编号"><div class="error-message">请输入管理员编号</div></div>
+      </div>
+
+      <!-- 企业专属字段 -->
+      <div class="role-fields" id="companyFields">
+        <div class="form-group"><label for="companyName">企业名称</label><input type="text" id="companyName" placeholder="请输入企业全称"><div class="error-message">请输入企业名称</div></div>
+        <div class="form-row">
+          <div class="form-group"><label for="industry">所属行业</label><select id="industry"><option value="">请选择</option><option>互联网/IT</option><option>制造业</option><option>建筑工程</option><option>金融</option><option>教育培训</option><option>医疗健康</option><option>物流运输</option><option>其他</option></select></div>
+          <div class="form-group"><label for="scale">企业规模</label><select id="scale"><option value="">请选择</option><option>50人以下</option><option>50-200人</option><option>200-500人</option><option>500-1000人</option><option>1000人以上</option></select></div>
+        </div>
+        <div class="form-group"><label for="companyAddress">企业地址</label><input type="text" id="companyAddress" placeholder="请输入企业地址"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">手机号</label>
+        <input type="text" id="phone" maxlength="11" placeholder="请输入手机号">
+        <div class="error-message" id="phoneError">请输入正确的手机号</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">密码</label>
+        <input type="password" id="password" placeholder="至少6位密码">
+        <div class="error-message" id="passwordError">密码至少6位</div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">确认密码</label>
+        <input type="password" id="confirmPassword" placeholder="再次输入密码">
+        <div class="error-message" id="confirmPasswordError">两次密码不一致</div>
+      </div>
+
+      <div class="form-group">
+        <label for="code">验证码</label>
+        <div class="code-input-group">
+          <input type="text" id="code" maxlength="6" placeholder="请输入验证码">
+          <button type="button" class="send-code-btn" id="sendCodeBtn">发送验证码</button>
+        </div>
+        <div class="error-message" id="codeError">请输入验证码</div>
+      </div>
+
+      <button type="submit" class="register-btn" id="registerBtn">注册</button>
+    </form>
+    <div class="login-link">已有账号？<a href="login.html">立即登录</a></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var currentRole = 'student';
+var roleTrigger = document.getElementById('roleTrigger');
+var roleDropdown = document.getElementById('roleDropdown');
+var roleLabel = document.getElementById('roleLabel');
+
+function switchRole(role) {
+  currentRole = role;
+  var labels = { student: '学生', teacher: '教师', admin: '管理员', company: '企业' };
+  roleLabel.textContent = labels[role] || role;
+  document.querySelectorAll('.role-fields').forEach(function(el) { el.classList.remove('active'); });
+  var fieldMap = { student: 'studentFields', teacher: 'teacherFields', admin: 'adminFields', company: 'companyFields' };
+  var target = document.getElementById(fieldMap[role]);
+  if (target) target.classList.add('active');
+}
+
+roleTrigger.addEventListener('click', function(e) {
+  e.stopPropagation();
+  roleDropdown.classList.toggle('show');
+  roleTrigger.classList.toggle('open');
+});
+document.addEventListener('click', function() { roleDropdown.classList.remove('show'); roleTrigger.classList.remove('open'); });
+
+roleDropdown.querySelectorAll('.dropdown-item').forEach(function(item) {
+  item.addEventListener('click', function(e) {
+    e.stopPropagation();
+    roleDropdown.querySelectorAll('.dropdown-item').forEach(function(i) { i.classList.remove('active'); });
+    this.classList.add('active');
+    switchRole(this.dataset.role);
+    roleDropdown.classList.remove('show');
+    roleTrigger.classList.remove('open');
+  });
+});
+
+function showToast(msg) { var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function() { t.classList.remove('show'); }, 2000); }
+
+function isValidPhone(p) { return /^1[3-9]\d{9}$/.test(p); }
+
+var countdown = 0, countdownTimer = null;
+var sendCodeBtn = document.getElementById('sendCodeBtn');
+sendCodeBtn.addEventListener('click', async function() {
+  var phone = document.getElementById('phone').value.trim();
+  if (!isValidPhone(phone)) { showToast('请输入正确的手机号'); return; }
+  countdown = 60; sendCodeBtn.disabled = true; sendCodeBtn.textContent = countdown + '秒后重发';
+  countdownTimer = setInterval(function() {
+    countdown--;
+    if (countdown <= 0) { clearInterval(countdownTimer); sendCodeBtn.disabled = false; sendCodeBtn.textContent = '发送验证码'; }
+    else { sendCodeBtn.textContent = countdown + '秒后重发'; }
+  }, 1000);
+  try {
+    var resp = await fetch('/api/auth/send-code', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone: phone }) });
+    var data = await resp.json();
+    if (data.code !== 200) showToast(data.error || '发送失败');
+  } catch(e) { showToast('网络错误'); }
+});
+
+var registerForm = document.getElementById('registerForm');
+registerForm.addEventListener('submit', async function(e) {
+  e.preventDefault();
+  document.querySelectorAll('.form-group').forEach(function(g) { g.classList.remove('has-error'); });
+  var name = document.getElementById('name').value.trim();
+  var phone = document.getElementById('phone').value.trim();
+  var password = document.getElementById('password').value.trim();
+  var confirmPassword = document.getElementById('confirmPassword').value.trim();
+  var code = document.getElementById('code').value.trim();
+  var hasError = false;
+  if (!name) { document.getElementById('name').parentElement.classList.add('has-error'); hasError = true; }
+  if (!isValidPhone(phone)) { document.getElementById('phone').parentElement.classList.add('has-error'); hasError = true; }
+  if (password.length < 6) { document.getElementById('password').parentElement.classList.add('has-error'); hasError = true; }
+  if (password !== confirmPassword) { document.getElementById('confirmPassword').parentElement.classList.add('has-error'); hasError = true; }
+  if (!code) { document.getElementById('code').parentElement.classList.add('has-error'); hasError = true; }
+  if (currentRole === 'student') { var sid = document.getElementById('studentId').value.trim(); if (!sid) { document.getElementById('studentId').parentElement.classList.add('has-error'); hasError = true; } }
+  if (currentRole === 'teacher') { var tid = document.getElementById('teacherId').value.trim(); if (!tid) { document.getElementById('teacherId').parentElement.classList.add('has-error'); hasError = true; } }
+  if (currentRole === 'admin') { var aid = document.getElementById('adminId').value.trim(); if (!aid) { document.getElementById('adminId').parentElement.classList.add('has-error'); hasError = true; } }
+  if (currentRole === 'company') { var cname = document.getElementById('companyName').value.trim(); if (!cname) { document.getElementById('companyName').parentElement.classList.add('has-error'); hasError = true; } }
+  if (hasError) return;
+
+  var registerBtn = document.getElementById('registerBtn');
+  registerBtn.classList.add('loading'); registerBtn.disabled = true;
+
+  try {
+    var endpoint = currentRole === 'company' ? '/api/company/register' : '/api/auth/register';
+    var body = { name: name, phone: phone, password: password, code: code, role: currentRole };
+    if (currentRole === 'student') { body.studentId = document.getElementById('studentId').value.trim(); body.major = document.getElementById('major').value.trim(); body.class = document.getElementById('className').value.trim(); }
+    if (currentRole === 'teacher') { body.teacherId = document.getElementById('teacherId').value.trim(); body.department = document.getElementById('department').value.trim(); }
+    if (currentRole === 'admin') { body.adminId = document.getElementById('adminId').value.trim(); }
+    if (currentRole === 'company') { body.companyName = document.getElementById('companyName').value.trim(); body.industry = document.getElementById('industry').value; body.scale = document.getElementById('scale').value; body.address = document.getElementById('companyAddress').value.trim(); body.contactPerson = name; body.position = '管理员'; }
+
+    var resp = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    var data = await resp.json();
+    if (data.code === 200) {
+      showToast(currentRole === 'company' ? '注册成功，等待管理员审核' : '注册成功！');
+      setTimeout(function() { window.location.href = 'login.html'; }, 1500);
+    } else { showToast(data.error || data.message || '注册失败'); }
+  } catch(err) { showToast('网络错误，请稍后重试'); console.error(err); }
+  finally { registerBtn.classList.remove('loading'); registerBtn.disabled = false; }
+});
+
+document.querySelectorAll('.form-group input').forEach(function(input) {
+  input.addEventListener('input', function() { this.parentElement.classList.remove('has-error'); });
+});
+</script>
+</body>
+</html>

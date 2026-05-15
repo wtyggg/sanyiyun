@@ -1,0 +1,2618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 教师端</title>
+    <style>
+        /* 基础设置 - 响应式rem */
+        html {
+            font-size: 62.5%;
+            /* 10px */
+        }
+
+        /* CSS 变量 - 遵循设计规范 */
+        :root {
+            --primary-color: #c6000b;
+            --primary-hover: #ce120b;
+            --primary-dark: #e60012;
+            --white: #ffffff;
+            --black: #000000;
+            --neutral-black: #333333;
+            --neutral-gray-dark: #666666;
+            --neutral-gray-medium: #999999;
+            --neutral-gray-light: #f6f6f6;
+            --disabled-gray: #b3b3b3;
+            --border-radius-sm: 0.22rem;
+            --border-radius-md: 0.27rem;
+            --border-radius-lg: 0.4rem;
+            --box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.13);
+            --transition: All 0.3s ease-in-out;
+        }
+
+        /* 全局样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-size: 1.4rem;
+            line-height: 1.5;
+            color: var(--neutral-black);
+            background-color: var(--neutral-gray-light);
+        }
+
+        /* 头部导航 */
+        .header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 1.6rem 2rem;
+            box-shadow: 0rem 0.21rem 0.22rem rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 120rem;
+            margin: 0 auto;
+        }
+
+        .header-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .user-avatar {
+            width: 3.6rem;
+            height: 3.6rem;
+            border-radius: 50%;
+            background-color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+            font-weight: bold;
+            cursor: pointer;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.1);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            border: 1px solid var(--white);
+            color: var(--white);
+            padding: 0.6rem 1.2rem;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: 1.4rem;
+            transition: var(--transition);
+        }
+
+        .logout-btn:hover {
+            background-color: var(--white);
+            color: var(--primary-color);
+        }
+
+        /* 主内容区 */
+        .main-container {
+            max-width: 120rem;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: calc(100vh - 12rem);
+        }
+
+        /* 页面标题 */
+        .page-title {
+            font-size: 2.4rem;
+            font-weight: bold;
+            margin-bottom: 3rem;
+            color: var(--neutral-black);
+        }
+
+        /* 功能模块网格 */
+        .function-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(28rem, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .function-card {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2.4rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .function-card:hover {
+            transform: translateY(-0.5rem);
+            box-shadow: 0px 0px 24px rgba(0, 0, 0, 0.15);
+        }
+
+        .function-card h3 {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1.6rem;
+            color: var(--primary-color);
+        }
+
+        .function-card p {
+            font-size: 1.4rem;
+            color: var(--neutral-gray-dark);
+            margin-bottom: 2rem;
+        }
+
+        .function-btn {
+            display: inline-block;
+            padding: 0.8rem 1.6rem;
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-radius: var(--border-radius-sm);
+            font-size: 1.4rem;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .function-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        /* 信息卡片 */
+        .info-card {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2.4rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card h3 {
+            font-size: 1.6rem;
+            font-weight: bold;
+            margin-bottom: 1.6rem;
+            color: var(--neutral-black);
+            border-bottom: 1px solid var(--neutral-gray-light);
+            padding-bottom: 1.2rem;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 1.2rem;
+            align-items: flex-start;
+        }
+
+        .info-label {
+            width: 12rem;
+            font-size: 1.4rem;
+            color: var(--neutral-gray-dark);
+            font-weight: 500;
+        }
+
+        .info-value {
+            flex: 1;
+            font-size: 1.4rem;
+            color: var(--neutral-black);
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-size: 1.4rem;
+            color: var(--neutral-black);
+            font-weight: 500;
+        }
+
+        .form-group .required {
+            color: var(--primary-color);
+            margin-left: 0.4rem;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 1.2rem;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm);
+            font-size: 1.4rem;
+            transition: var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198, 0, 11, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 12rem;
+        }
+
+        .form-group.has-error input,
+        .form-group.has-error textarea,
+        .form-group.has-error select {
+            border-color: var(--primary-color);
+        }
+
+        .form-group .error-msg {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-top: 0.4rem;
+            display: none;
+        }
+
+        .form-group.has-error .error-msg {
+            display: block;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 1.2rem 2.4rem;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 1.4rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-danger {
+            background-color: #f44336;
+            color: var(--white);
+        }
+
+        .btn-danger:hover {
+            background-color: #d32f2f;
+        }
+
+        .btn-sm {
+            padding: 0.8rem 1.6rem;
+            font-size: 1.3rem;
+        }
+
+        /* 按钮组 */
+        .btn-group {
+            display: flex;
+            gap: 1.2rem;
+            margin-top: 2rem;
+        }
+
+        /* 列表样式 */
+        .list {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .list-header {
+            padding: 1.6rem 2.4rem;
+            background-color: var(--neutral-gray-light);
+            border-bottom: 1px solid var(--disabled-gray);
+            font-weight: bold;
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item {
+            padding: 1.6rem 2.4rem;
+            border-bottom: 1px solid var(--neutral-gray-light);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .list-item:hover {
+            background-color: var(--neutral-gray-light);
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item-title {
+            font-weight: 500;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .list-item-meta {
+            font-size: 1.2rem;
+            color: var(--neutral-gray-medium);
+        }
+
+        /* 表格样式 */
+        .table-container {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1.6rem 2.4rem;
+            text-align: left;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        th {
+            background-color: var(--neutral-gray-light);
+            font-weight: 600;
+            color: var(--neutral-black);
+            font-size: 1.4rem;
+        }
+
+        td {
+            font-size: 1.4rem;
+            color: var(--neutral-black);
+        }
+
+        tr:hover td {
+            background-color: var(--neutral-gray-light);
+        }
+
+        .table-actions {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            border-radius: 1.2rem;
+            font-size: 1.2rem;
+            margin-right: 0.8rem;
+        }
+
+        .tag-primary {
+            background-color: rgba(198, 0, 11, 0.1);
+            color: var(--primary-color);
+        }
+
+        .tag-success {
+            background-color: rgba(0, 128, 0, 0.1);
+            color: #008000;
+        }
+
+        .tag-warning {
+            background-color: rgba(255, 165, 0, 0.1);
+            color: #ffa500;
+        }
+
+        /* 打卡卡片 */
+        .checkin-card {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2.4rem;
+            margin-bottom: 2rem;
+        }
+
+        .checkin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.6rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .checkin-time {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--neutral-black);
+        }
+
+        .checkin-address {
+            font-size: 1.4rem;
+            color: var(--neutral-gray-dark);
+            margin-top: 0.4rem;
+        }
+
+        .checkin-content {
+            margin-bottom: 1.6rem;
+            font-size: 1.4rem;
+            line-height: 1.6;
+        }
+
+        .checkin-images {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .message-image {
+            max-width: 20rem;
+            max-height: 20rem;
+            border-radius: 0.8rem;
+            display: block;
+            object-fit: contain;
+            border: 1px solid var(--neutral-gray-light);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+            cursor: pointer;
+            background-color: var(--neutral-gray-light);
+        }
+
+        .message-image:hover {
+            transform: scale(1.05);
+        }
+
+        /* 评论区域 */
+        .comments-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--neutral-gray-light);
+        }
+
+        .comments-title {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1.6rem;
+            color: var(--neutral-black);
+        }
+
+        .comment-item {
+            background-color: rgba(198, 0, 11, 0.05);
+            border-left: 3px solid var(--primary-color);
+            border-radius: 0 0.8rem 0.8rem 0;
+            padding: 1.6rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .comment-author {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .comment-time {
+            font-size: 1.2rem;
+            color: var(--neutral-gray-medium);
+        }
+
+        .comment-text {
+            font-size: 1.4rem;
+            color: var(--neutral-black);
+            line-height: 1.6;
+        }
+
+        .comment-form {
+            margin-top: 1.6rem;
+        }
+
+        .comment-form textarea {
+            width: 100%;
+            padding: 1.2rem;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm);
+            font-size: 1.4rem;
+            resize: vertical;
+            min-height: 8rem;
+            margin-bottom: 1.2rem;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            margin-top: 2.4rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            padding: 0.8rem 1.6rem;
+            border: 1px solid var(--disabled-gray);
+            background-color: var(--white);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1.4rem;
+        }
+
+        .page-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .page-btn.active {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border-color: var(--primary-color);
+        }
+
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 返回按钮 */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--primary-color);
+            text-decoration: none;
+            cursor: pointer;
+            margin-bottom: 2rem;
+            font-size: 1.4rem;
+            background: none;
+            border: none;
+            padding: 0;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            text-decoration: underline;
+        }
+
+
+        /* 日历弹出面板 */
+        .calendar-toggle-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border:1px solid var(--disabled-gray);border-radius:var(--border-radius-sm);background:var(--white);cursor:pointer;font-size:14px;color:var(--neutral-gray-dark);transition:var(--transition)}
+        .calendar-toggle-btn:hover{border-color:var(--primary-color);color:var(--primary-color)}
+        .calendar-toggle-btn .cal-icon{font-size:16px}
+        .calendar-popup-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:200;background:rgba(0,0,0,0.3)}
+        .calendar-popup-overlay.show{display:block}
+        .calendar-popup{display:none;position:absolute;top:50px;left:16px;z-index:201;background:var(--white);border-radius:var(--border-radius-lg);box-shadow:0 4px 24px rgba(0,0,0,0.15);width:292px;padding:16px 14px}
+        .calendar-popup.show{display:block}
+        .calendar-panel{user-select:none}
+        .calendar-year-month{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+        .calendar-month-label{font-size:14px;font-weight:600;color:var(--neutral-black)}
+        .calendar-nav{display:flex;gap:2px}
+        .calendar-nav button{width:26px;height:26px;border:1px solid #e0e0e0;border-radius:50%;background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--neutral-gray-dark);transition:var(--transition)}
+        .calendar-nav button:hover{border-color:var(--primary-color);color:var(--primary-color)}
+        .calendar-weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;margin-bottom:2px}
+        .calendar-weekdays span{text-align:center;font-size:11px;color:var(--neutral-gray-medium);padding:4px 0;font-weight:500}
+        .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+        .calendar-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--neutral-black);border-radius:50%;cursor:pointer;transition:var(--transition);position:relative}
+        .calendar-day:hover{background-color:rgba(198,0,11,0.08)}
+        .calendar-day.other-month{color:#ccc;cursor:default;pointer-events:none}
+        .calendar-day.today{font-weight:700;color:var(--primary-color);border:1.5px solid var(--primary-color)}
+        .calendar-day.checked{background-color:rgba(198,0,11,0.12);font-weight:600}
+        .calendar-day.checked::after{content:'';position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background-color:var(--primary-color)}
+        .calendar-day.today.checked{background-color:rgba(198,0,11,0.18)}
+        .calendar-day.selected{background-color:var(--primary-color)!important;color:var(--white)!important;font-weight:700}
+        .calendar-day.selected::after{background-color:var(--white)}
+        .calendar-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--neutral-gray-medium);padding:8px 0 0}
+        .calendar-dot{width:7px;height:7px;border-radius:50%;background-color:var(--primary-color)}
+        /* 筛选区域 */
+        .filter-section {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2rem 2.4rem;
+            margin-bottom: 2rem;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 1.6rem;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-section .form-group {
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 18rem;
+        }
+
+        /* 搜索框 */
+        .search-box {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 1.2rem;
+            border: 1px solid var(--disabled-gray);
+            border-radius: var(--border-radius-sm);
+            font-size: 1.4rem;
+            transition: var(--transition);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(198, 0, 11, 0.1);
+        }
+
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 5px;
+            padding: 2.4rem;
+            width: 90%;
+            max-width: 50rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-content.large {
+            max-width: 80rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .modal-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 2.4rem;
+            cursor: pointer;
+            color: var(--neutral-gray-medium);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--neutral-black);
+        }
+
+        /* 图片模态框 */
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-modal.show {
+            display: flex;
+        }
+
+        .image-modal-content {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 0.8rem;
+        }
+
+        .image-modal-close {
+            position: absolute;
+            top: 2rem;
+            right: 3rem;
+            color: white;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+        }
+
+        /* 菜单按钮样式 */
+        .menu-btn {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 0.4rem;
+            color: var(--neutral-gray-dark);
+            transition: var(--transition);
+        }
+
+        .menu-btn:hover {
+            background-color: var(--neutral-gray-light);
+            color: var(--primary-color);
+        }
+
+        /* 下拉菜单项hover效果 */
+        .dropdown-menu .menu-item:hover {
+            background-color: var(--neutral-gray-light);
+        }
+
+        .dropdown-menu .menu-item:first-child:hover {
+            border-radius: 0.8rem 0.8rem 0 0;
+        }
+
+        .dropdown-menu .menu-item:last-child:hover {
+            border-radius: 0 0 0.8rem 0.8rem;
+        }
+
+        /* 菜单动画 */
+        .dropdown-menu {
+            animation: slideIn 0.15s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-0.5rem);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 加载状态 */
+        .loading {
+            position: relative;
+            pointer-events: none;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 2rem;
+            height: 2rem;
+            margin: -1rem 0 0 -1rem;
+            border: 2px solid rgba(198, 0, 11, 0.3);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem;
+            color: var(--neutral-gray-medium);
+        }
+
+        .empty-state-icon {
+            font-size: 4.8rem;
+            margin-bottom: 1.6rem;
+        }
+
+        /* 资料卡片 */
+        .document-card {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .document-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.6rem;
+            padding-bottom: 1.2rem;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .document-type {
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--neutral-black);
+        }
+
+        .document-meta {
+            font-size: 1.2rem;
+            color: var(--neutral-gray-medium);
+            margin-top: 0.4rem;
+        }
+
+        .document-preview {
+            max-width: 30rem;
+            max-height: 30rem;
+            border-radius: 0.8rem;
+            display: block;
+            object-fit: contain;
+            border: 1px solid var(--neutral-gray-light);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+            background-color: var(--neutral-gray-light);
+            margin-bottom: 1.6rem;
+        }
+
+        .document-preview:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 鉴定结果 */
+        .appraisal-result {
+            background-color: var(--neutral-gray-light);
+            border-radius: 5px;
+            padding: 1.6rem;
+            margin-top: 1.6rem;
+        }
+
+        .appraisal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .appraisal-score {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .appraisal-comment {
+            font-size: 1.4rem;
+            color: var(--neutral-black);
+            line-height: 1.6;
+        }
+
+        .appraisal-info {
+            font-size: 1.2rem;
+            color: var(--neutral-gray-medium);
+            margin-top: 0.8rem;
+        }
+
+        /* 提示信息 */
+        .toast {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            padding: 1.2rem 2rem;
+            border-radius: var(--border-radius-sm);
+            color: var(--white);
+            font-size: 1.4rem;
+            z-index: 4000;
+            transform: translateX(100%);
+            transition: var(--transition);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast-success {
+            background-color: #4CAF50;
+        }
+
+        .toast-error {
+            background-color: var(--primary-color);
+        }
+
+        /* 页面切换 */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        /* 统计信息 */
+        .stats-bar {
+            display: flex;
+            gap: 2rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background-color: var(--white);
+            border-radius: 5px;
+            box-shadow: var(--box-shadow);
+            padding: 2rem 2.4rem;
+            flex: 1;
+            min-width: 15rem;
+        }
+
+        .stat-label {
+            font-size: 1.2rem;
+            color: var(--neutral-gray-medium);
+            margin-bottom: 0.8rem;
+        }
+
+        .stat-value {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 1020px) {
+            html {
+                font-size: 55%;
+            }
+
+            .header-title {
+                font-size: 1.6rem;
+            }
+
+            .page-title {
+                font-size: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .function-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+
+            .filter-row .form-group,
+            .filter-row .btn-group {
+                width: 100%;
+            }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+
+            th,
+            td {
+                padding: 1.2rem;
+                white-space: nowrap;
+            }
+
+            .stats-bar {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            html {
+                font-size: 50%;
+            }
+
+            .header-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .user-info {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .main-container {
+                padding: 1.5rem;
+            }
+
+            .info-label {
+                width: 8rem;
+            }
+
+            .table-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 头部导航 -->
+    <header class="header">
+        <div class="header-container">
+            <h1 class="header-title">三一职院云就业平台</h1>
+            <div class="user-info">
+                <span>欢迎，老师</span>
+                <div class="user-avatar" onclick="goToAvatarPage()">
+                    <img id="header-avatar" src="" alt="头像"
+                        onerror="this.style.display='none'; document.getElementById('avatar-text').style.display='flex';">
+                    <span id="avatar-text" style="display:flex;">教</span>
+                </div>
+                <button class="logout-btn" onclick="SessionManager.logout()">退出</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="main-container">
+        <!-- 首页 - 功能模块 -->
+        <div class="page-section active" id="home-page">
+            <h2 class="page-title">教师中心</h2>
+
+            <div class="function-grid">
+                <div class="function-card" data-page="students">
+                    <h3>学生管理</h3>
+                    <p>查看和管理分配的学生信息</p>
+                    <span class="function-btn">查看学生</span>
+                </div>
+
+                <div class="function-card" id="messages-card">
+                    <h3>学生消息</h3>
+                    <p>与学生进行即时沟通</p>
+                    <span class="function-btn">进入消息</span>
+                </div>
+
+                <div class="function-card" data-page="profile">
+                    <h3>个人信息</h3>
+                    <p>查看和修改教师基本信息</p>
+                    <span class="function-btn">管理信息</span>
+                </div>
+            </div>
+
+            <!-- 个人信息卡片 -->
+            <div class="info-card">
+                <h3>个人基本信息</h3>
+                <div class="info-item">
+                    <span class="info-label">姓名：</span>
+                    <span class="info-value" id="teacher-name">加载中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">工号：</span>
+                    <span class="info-value" id="teacher-id">加载中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">院系：</span>
+                    <span class="info-value" id="teacher-department">加载中...</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">手机号：</span>
+                    <span class="info-value" id="teacher-phone">加载中...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 学生列表页面 -->
+        <div class="page-section" id="students-page">
+            <button class="back-btn" onclick="showPage('home-page')">
+                &larr; 返回首页
+            </button>
+            <h2 class="page-title">学生管理</h2>
+
+            <!-- 统计信息 -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <div class="stat-label">学生总数</div>
+                    <div class="stat-value" id="total-students">0</div>
+                </div>
+            </div>
+
+            <!-- 搜索与筛选区域 -->
+            <div class="filter-section">
+                <div class="filter-row">
+                    <div class="search-box" style="flex: 2; min-width: 20rem;">
+                        <input type="text" id="searchKeyword" placeholder="搜索学生姓名、学号、班级...">
+                        <button class="btn btn-primary" onclick="searchStudents()">搜索</button>
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 15rem;">
+                        <label for="filterMajor">专业</label>
+                        <select id="filterMajor" onchange="filterStudents()">
+                            <option value="">全部专业</option>
+                        </select>
+                    </div>
+                    <div class="btn-group" style="margin-top: 0;">
+                        <button class="btn btn-secondary btn-sm" onclick="resetStudentFilter()">重置</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生表格 -->
+            <div class="table-container">
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>学号</th>
+                                <th>姓名</th>
+                                <th>专业</th>
+                                <th>班级</th>
+                                <th>手机号</th>
+                                <th>查看</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-table-body">
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <div class="empty-state-icon">⏳</div>
+                                    <div>加载中...</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="students-pagination"></div>
+        </div>
+
+        <!-- 学生打卡记录页面 -->
+        <div class="page-section" id="checkins-page">
+            <button class="back-btn" onclick="showPage('students-page')">
+                &larr; 返回学生列表
+            </button>
+            <h2 class="page-title" id="checkins-page-title">学生打卡记录</h2>
+
+            <!-- 日历筛选区域 -->
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;position:relative;">
+                <button class="calendar-toggle-btn" id="calendarToggleBtn">
+                    <span class="cal-icon">📅</span> 日历
+                </button>
+                <span id="calendarFilterInfo" style="margin-left:8px;font-size:12px;color:var(--primary-color);display:none;">
+                    筛选: <span id="filterDateText"></span>
+                    <span id="clearFilterBtn" style="cursor:pointer;text-decoration:underline;color:var(--neutral-gray-medium);margin-left:6px;">清除</span>
+                </span>
+                <button class="btn btn-primary btn-sm" id="batchDeleteBtn" onclick="toggleBatchDeleteMode()" style="margin-left:auto;">批量删除</button>
+                <button class="btn btn-danger btn-sm" id="confirmDeleteBtn" style="display:none;margin-left:auto;" onclick="openBatchDeleteModal()">确认删除</button>
+                <button class="btn btn-secondary btn-sm" id="cancelBatchBtn" style="display:none;" onclick="exitBatchDeleteMode()">取消</button>
+                <div class="calendar-popup-overlay" id="calendarOverlay"></div>
+                <div class="calendar-popup" id="calendarPopup">
+                    <div class="calendar-panel" id="calendarPanel"></div>
+                    <div class="calendar-legend"><span class="calendar-dot"></span> 已打卡</div>
+                </div>
+            </div>
+
+            <!-- 打卡记录列表 -->
+            <div id="checkins-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <div>加载中...</div>
+                </div>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- 学生实习协议查看页面 -->
+        <div class="page-section" id="documents-page">
+            <button class="back-btn" onclick="showPage('students-page')">
+                &larr; 返回学生列表
+            </button>
+            <h2 class="page-title" id="documents-page-title">学生实习协议</h2>
+
+            <!-- 实习协议列表 -->
+            <div id="documents-container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">⏳</div>
+                    <div>加载中...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人信息页面 -->
+        <div class="page-section" id="profile-page">
+            <button class="back-btn" onclick="showPage('home-page')">
+                &larr; 返回首页
+            </button>
+            <h2 class="page-title">个人信息</h2>
+
+            <div class="info-card">
+                <h3>编辑个人信息</h3>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="name">姓名</label>
+                        <input type="text" id="name" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label for="teacherId">工号</label>
+                        <input type="text" id="teacherIdInput" placeholder="请输入工号" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label for="department">院系</label>
+                        <input type="text" id="department" placeholder="请输入院系">
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">手机号</label>
+                        <input type="tel" id="phoneInput" placeholder="请输入手机号">
+                    </div>
+                    <div class="btn-group">
+                        <button type="submit" class="btn btn-primary">保存修改</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+
+
+    <!-- 图片模态框 -->
+    <div class="image-modal" id="imageModal">
+        <button class="image-modal-close" onclick="closeImageModal()">&times;</button>
+        <img class="image-modal-content" id="imageModalImg">
+    </div>
+
+    <!-- 实习协议鉴定模态框 -->
+    <div class="modal" id="appraiseModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">实习协议鉴定</h3>
+                <button class="modal-close" onclick="closeAppraiseModal()">&times;</button>
+            </div>
+            <form id="appraiseForm">
+                <input type="hidden" id="appraiseDocumentId">
+                <div class="form-group">
+                    <label for="appraiseStatus">鉴定结果</label>
+                    <select id="appraiseStatus">
+                        <option value="approved">通过</option>
+                        <option value="rejected">驳回</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="appraiseScore">评分（可选，0-100）</label>
+                    <input type="number" id="appraiseScore" placeholder="请输入评分" min="0" max="100">
+                </div>
+                <div class="form-group">
+                    <label for="appraiseComment">评语（可选）</label>
+                    <textarea id="appraiseComment" placeholder="请输入评语"></textarea>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-secondary" onclick="closeAppraiseModal()">取消</button>
+                    <button type="submit" class="btn btn-primary">提交鉴定</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 删除打卡记录确认模态框 -->
+    <div class="modal" id="deleteCheckinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">确认删除打卡记录</h3>
+                <button class="modal-close" onclick="closeDeleteCheckinModal()">&times;</button>
+            </div>
+            <p style="margin-bottom: 2rem;" id="deleteCheckinMessage">确定要删除这条打卡记录吗？此操作不可恢复。</p>
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="confirmDeleteCheckin()">删除</button>
+                <button class="btn btn-secondary" onclick="closeDeleteCheckinModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 批量删除打卡记录模态框 -->
+    <div class="modal" id="batchDeleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">批量删除打卡记录</h3>
+                <button class="modal-close" onclick="closeBatchDeleteModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 1.5rem;">
+                <div class="form-group">
+                    <label>选择删除方式</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="deleteType" value="selected" checked
+                                onchange="updateDeleteOptions()">
+                            批量删除已选中的记录
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="deleteType" value="byDate" onchange="updateDeleteOptions()">
+                            按日期删除
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="radio" name="deleteType" value="all" onchange="updateDeleteOptions()">
+                            删除该学生的全部打卡记录
+                        </label>
+                    </div>
+                </div>
+                <div class="form-group" id="byDateOptions" style="display: none;">
+                    <label for="deleteDate">选择日期</label>
+                    <input type="date" id="deleteDate">
+                </div>
+                <div id="selectedCountInfo" style="color: var(--neutral-gray-dark);">已选择 <strong
+                        id="selectedCount">0</strong> 条记录</div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="confirmBatchDelete()">确认删除</button>
+                <button class="btn btn-secondary" onclick="closeBatchDeleteModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示信息 -->
+    <div class="toast" id="toast"></div>
+
+    <!-- 引入会话管理模块 -->
+    <script src="js/session-manager.js"></script>
+    <!-- 引入图片处理工具 -->
+    <script src="js/image-utils.js"></script>
+    <script>
+        // 全局变量
+        let currentStudent = null;
+        let currentPage = 1;
+        let studentsCurrentPage = 1;
+        let pageSize = 10;
+        let calendarYear, calendarMonth;
+        let allCheckinDates = {};
+        let filteredDate = null;
+        let searchKeyword = '';
+        let filterMajor = '';
+        let allStudents = [];
+        let filteredStudents = [];
+        let deleteCheckinId = null;
+        let selectedCheckinIds = [];
+        let currentCheckins = [];
+        let isBatchDeleteMode = false;
+
+        // DOM 元素（将在DOM加载后初始化）
+        let userInfo = null;
+        let userAvatar = null;
+        let toast = null;
+        let functionCards = null;
+
+        // 转义HTML特殊字符
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // 格式化时间
+        function formatDateTime(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        // 显示提示信息
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = `toast toast-${type} show`;
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // 页面切换
+        function showPage(pageId) {
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.add('active');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // 检查登录状态
+        function checkLoginStatus() {
+            // 使用SessionManager验证会话
+            if (!SessionManager.init()) {
+                return false;
+            }
+
+            const user = SessionManager.getUserInfo();
+            if (user) {
+                userInfo.textContent = `欢迎，${user.name}`;
+
+                // 更新头像显示
+                const avatarText = document.getElementById('avatar-text');
+                const headerAvatar = document.getElementById('header-avatar');
+
+                if (avatarText) {
+                    avatarText.textContent = user.name.charAt(0);
+                }
+
+                if (headerAvatar && user.avatar) {
+                    headerAvatar.src = fixImageUrl(user.avatar);
+                    headerAvatar.style.display = 'block';
+                    if (avatarText) {
+                        avatarText.style.display = 'none';
+                    }
+                }
+            }
+
+            return true;
+        }
+
+        // 跳转到头像页面
+        function goToAvatarPage() {
+            window.location.href = '/avatar.html?role=teacher';
+        }
+
+        // 获取教师个人信息
+        function getTeacherProfile() {
+            const token = SessionManager.getToken();
+
+            fetch('/api/teachers/profile', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        const profile = data.data;
+                        document.getElementById('teacher-name').textContent = profile.name;
+                        document.getElementById('teacher-id').textContent = profile.teacherId;
+                        document.getElementById('teacher-department').textContent = profile.department;
+                        document.getElementById('teacher-phone').textContent = profile.phone;
+
+                        // 填充编辑表单
+                        document.getElementById('name').value = profile.name;
+                        document.getElementById('teacherIdInput').value = profile.teacherId;
+                        document.getElementById('department').value = profile.department;
+                        document.getElementById('phoneInput').value = profile.phone;
+                    }
+                })
+                .catch(error => {
+                    console.error('获取教师信息失败:', error);
+                });
+        }
+
+        // 获取学生列表
+        function getStudentsList() {
+            const token = SessionManager.getToken();
+            const tbody = document.getElementById('students-table-body');
+
+            tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">⏳</div><div>加载中...</div></td></tr>';
+
+            fetch('/api/teachers/students', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        allStudents = data.data;
+                        filteredStudents = [...allStudents];
+                        updateMajorFilter();
+                        document.getElementById('total-students').textContent = allStudents.length;
+                        renderStudentsTable();
+                    } else {
+                        showToast(`获取学生列表失败：${data.error}`, 'error');
+                        tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">❌</div><div>加载失败</div></td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('获取学生列表失败:', error);
+                    showToast('网络错误，请稍后重试', 'error');
+                    tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">❌</div><div>加载失败</div></td></tr>';
+                });
+        }
+
+        // 更新专业筛选选项
+        function updateMajorFilter() {
+            const majors = [...new Set(allStudents.map(s => s.major).filter(m => m))];
+            const select = document.getElementById('filterMajor');
+            select.innerHTML = '<option value="">全部专业</option>' +
+                majors.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join('');
+        }
+
+        // 渲染学生表格
+        function renderStudentsTable() {
+            const tbody = document.getElementById('students-table-body');
+            const start = (studentsCurrentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageStudents = filteredStudents.slice(start, end);
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📭</div><div>暂无学生数据</div></td></tr>';
+            } else {
+                tbody.innerHTML = pageStudents.map(student => `
+                    <tr>
+                        <td>${escapeHtml(student.studentId)}</td>
+                        <td>${escapeHtml(student.name)}</td>
+                        <td>${escapeHtml(student.major)}</td>
+                        <td>${escapeHtml(student.class)}</td>
+                        <td>${student.phone ? student.phone : '-'}</td>
+                        <td>
+                            <div class="table-actions">
+                                <button class="btn btn-primary btn-sm" onclick="viewStudentCheckins('${student.id}', '${student.name}')">查看打卡</button>
+                                <button class="btn btn-secondary btn-sm" onclick="viewStudentDocuments('${student.id}', '${student.name}')">查看协议</button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+
+            renderStudentsPagination();
+        }
+
+        // 渲染学生分页
+        function renderStudentsPagination() {
+            const total = filteredStudents.length;
+            const totalPages = Math.ceil(total / pageSize);
+            const pagination = document.getElementById('students-pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            html += `<button class="page-btn" ${studentsCurrentPage === 1 ? 'disabled' : ''} onclick="goToStudentsPage(${studentsCurrentPage - 1})">上一页</button>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= studentsCurrentPage - 2 && i <= studentsCurrentPage + 2)) {
+                    html += `<button class="page-btn ${i === studentsCurrentPage ? 'active' : ''} onclick="goToStudentsPage(${i})">${i}</button>`;
+                } else if (i === studentsCurrentPage - 3 || i === studentsCurrentPage + 3) {
+                    html += `<span style="padding: 0.8rem;">...</span>`;
+                }
+            }
+
+            html += `<button class="page-btn" ${studentsCurrentPage === totalPages ? 'disabled' : ''} onclick="goToStudentsPage(${studentsCurrentPage + 1})">下一页</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        // 跳转到学生指定页
+        function goToStudentsPage(page) {
+            studentsCurrentPage = page;
+            renderStudentsTable();
+        }
+
+        // 搜索学生
+        function searchStudents() {
+            searchKeyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
+            studentsCurrentPage = 1;
+            applyStudentFilter();
+        }
+
+        // 筛选学生
+        function filterStudents() {
+            filterMajor = document.getElementById('filterMajor').value;
+            studentsCurrentPage = 1;
+            applyStudentFilter();
+        }
+
+        // 应用学生筛选
+        function applyStudentFilter() {
+            filteredStudents = allStudents.filter(student => {
+                const matchKeyword = !searchKeyword ||
+                    student.name.toLowerCase().includes(searchKeyword) ||
+                    student.studentId.toLowerCase().includes(searchKeyword) ||
+                    (student.class && student.class.toLowerCase().includes(searchKeyword));
+                const matchMajor = !filterMajor || student.major === filterMajor;
+                return matchKeyword && matchMajor;
+            });
+            renderStudentsTable();
+        }
+
+        // 重置学生筛选
+        function resetStudentFilter() {
+            document.getElementById('searchKeyword').value = '';
+            document.getElementById('filterMajor').value = '';
+            searchKeyword = '';
+            filterMajor = '';
+            studentsCurrentPage = 1;
+            filteredStudents = [...allStudents];
+            renderStudentsTable();
+        }
+
+
+
+        // 显示学生打卡记录页面
+        function viewStudentCheckins(id, name) {
+            currentStudent = { id: id, name: name };
+            currentPage = 1;
+            document.getElementById('checkins-page-title').textContent = `${name} 的打卡记录`;
+            showPage('checkins-page');
+            initTeacherCalendar();
+            loadCheckins();
+        }
+
+        // 加载打卡记录
+        function loadCheckins() {
+            const token = SessionManager.getToken();
+            const container = document.getElementById('checkins-container');
+
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div>加载中...</div></div>';
+
+            let url = `/api/teachers/students/${currentStudent.id}/checkins?page=${currentPage}&pageSize=${pageSize}`;
+            if (filteredDate) {
+                url += `&startDate=${filteredDate}&endDate=${filteredDate}`;
+            }
+
+            fetch(url, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        const checkinsData = data.data;
+                        currentCheckins = checkinsData.list;
+                        if (checkinsData.list.length === 0) {
+                            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div>暂无打卡记录</div></div>';
+document.getElementById('batchDeleteBtn').style.display = 'inline-block'; document.getElementById('confirmDeleteBtn').style.display = 'none'; document.getElementById('cancelBatchBtn').style.display = 'none';
+                        } else {
+                            container.innerHTML = checkinsData.list.map(checkin => renderCheckinCard(checkin)).join('');
+                document.getElementById('batchDeleteBtn').style.display = 'inline-block';
+                allCheckinDates = {};
+                checkinsData.list.forEach(function(ch) { var t = ch.checkinTime; if (t) { var d = new Date(t); if (!isNaN(d.getTime())) { var ds = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); allCheckinDates[ds] = true; } } });
+                updateTeacherCalendarDates();
+                        }
+                        updateBatchDeleteUI();
+                        renderPagination(checkinsData.total, checkinsData.page, checkinsData.pageSize);
+                    } else {
+                        showToast(`获取打卡记录失败：${data.error}`, 'error');
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div>加载失败</div></div>';
+                        document.getElementById('batchDeleteBtn').style.display = 'inline-block'; document.getElementById('confirmDeleteBtn').style.display = 'none'; document.getElementById('cancelBatchBtn').style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('获取打卡记录失败:', error);
+                    showToast('网络错误，请稍后重试', 'error');
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div>加载失败</div></div>';
+                    document.getElementById('batchDeleteBtn').style.display = 'inline-block'; document.getElementById('confirmDeleteBtn').style.display = 'none'; document.getElementById('cancelBatchBtn').style.display = 'none';
+                });
+        }
+
+        // 渲染打卡卡片
+        function renderCheckinCard(checkin) {
+            const isChecked = selectedCheckinIds.includes(checkin.checkinId);
+            const imagesHtml = checkin.images && checkin.images.length > 0
+                ? checkin.images.map(img => `
+                    <img
+                        src="${fixImageUrl(img.imagePath)}"
+                        alt="打卡图片"
+                        class="message-image"
+                        onclick="openImageModal('${fixImageUrl(img.imagePath)}')"
+                        onerror="this.style.display='none'"
+                    >
+                `).join('')
+                : '';
+
+            const commentsHtml = checkin.comments && checkin.comments.length > 0
+                ? checkin.comments.map(comment => `
+                    <div class="comment-item">
+                        <div class="comment-header">
+                            <span class="comment-author">${escapeHtml(comment.teacherName)}</span>
+                            <span class="comment-time">${formatDateTime(comment.createdAt)}</span>
+                        </div>
+                        <div class="comment-text">${escapeHtml(comment.commentText)}</div>
+                    </div>
+                `).join('')
+                : '<div style="color: var(--neutral-gray-medium); font-size: 1.4rem;">暂无评论</div>';
+
+            return `
+                <div class="checkin-card" id="checkin-${checkin.checkinId}" style="${isChecked && isBatchDeleteMode ? 'border-color: var(--primary-color); background-color: rgba(198, 0, 11, 0.05);' : ''}">
+                    <div class="checkin-header">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            ${isBatchDeleteMode ? `
+                            <input type="checkbox" 
+                                   style="width: 2rem; height: 2rem; cursor: pointer; accent-color: var(--primary-color);" 
+                                   ${isChecked ? 'checked' : ''} 
+                                   onchange="toggleCheckinSelection('${checkin.checkinId}')">
+                            ` : ''}
+                            <div>
+                                <div class="checkin-time">${formatDateTime(checkin.checkinTime)}</div>
+                                <div class="checkin-address">📍 ${escapeHtml(checkin.address)}</div>
+                            </div>
+                        </div>
+                        ${!isBatchDeleteMode ? `
+                        <div class="menu-container" style="position: relative;">
+                            <button class="menu-btn" onclick="toggleMenu('${checkin.checkinId}')" style="background: none; border: none; font-size: 1.8rem; cursor: pointer; padding: 0.4rem; border-radius: 0.4rem; color: var(--neutral-gray-dark);">
+                                ⋮
+                            </button>
+                            <div class="dropdown-menu" id="menu-${checkin.checkinId}" style="display: none; position: absolute; right: 0; top: 100%; background: white; border-radius: 0.8rem; box-shadow: 0 0.2rem 1.2rem rgba(0,0,0,0.15); z-index: 100; min-width: 16rem; margin-top: 0.4rem;">
+                                <div class="menu-item" onclick="focusComment('${checkin.checkinId}')" style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.6rem; cursor: pointer; color: var(--neutral-black); font-size: 1.5rem; transition: background 0.2s;">
+                                    <span style="font-size: 1.8rem;">💬</span>
+                                    <span>发表评论</span>
+                                </div>
+                                <div class="menu-item" onclick="openDeleteCheckinModal('${checkin.checkinId}', '${escapeHtml(checkin.content || '这条打卡记录')}')" style="display: flex; align-items: center; gap: 1rem; padding: 1.2rem 1.6rem; cursor: pointer; color: var(--danger-color, #e53935); font-size: 1.5rem; transition: background 0.2s; border-top: 1px solid var(--neutral-gray-light);">
+                                    <span style="font-size: 1.8rem;">🗑️</span>
+                                    <span>删除打卡</span>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    ${checkin.content ? `<div class="checkin-content">${escapeHtml(checkin.content)}</div>` : ''}
+                    ${imagesHtml ? `<div class="checkin-images">${imagesHtml}</div>` : ''}
+                    <div class="comments-section" style="${isBatchDeleteMode ? 'display: none;' : ''}">
+                        <div class="comments-title">💬 教师评论</div>
+                        ${commentsHtml}
+                        <div class="comment-form" id="comment-form-${checkin.checkinId}">
+                            <textarea
+                                id="comment-text-${checkin.checkinId}"
+                                placeholder="写下您的评论..."
+                            ></textarea>
+                            <button
+                                class="btn btn-primary btn-sm"
+                                onclick="submitComment('${checkin.checkinId}')"
+                            >
+                                发表评论
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 提交评论
+        function submitComment(checkinId) {
+            const token = SessionManager.getToken();
+            const textarea = document.getElementById(`comment-text-${checkinId}`);
+            const commentText = textarea.value.trim();
+
+            if (!commentText) {
+                showToast('请输入评论内容', 'error');
+                return;
+            }
+
+            textarea.disabled = true;
+            textarea.placeholder = '提交中...';
+
+            fetch(`/api/teachers/checkins/${checkinId}/comments`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ commentText: commentText })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        showToast('评论发表成功！', 'success');
+                        textarea.value = '';
+                        loadCheckins();
+                    } else {
+                        showToast(`评论失败：${data.error}`, 'error');
+                        textarea.disabled = false;
+                        textarea.placeholder = '写下您的评论...';
+                    }
+                })
+                .catch(error => {
+                    console.error('提交评论失败:', error);
+                    showToast('网络错误，请稍后重试', 'error');
+                    textarea.disabled = false;
+                    textarea.placeholder = '写下您的评论...';
+                });
+        }
+
+        // 渲染分页
+        function renderPagination(total, current, size) {
+            const totalPages = Math.ceil(total / size);
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = '';
+
+            html += `<button class="page-btn" ${current === 1 ? 'disabled' : ''} onclick="goToPage(${current - 1})">上一页</button>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= current - 2 && i <= current + 2)) {
+                    html += `<button class="page-btn ${i === current ? 'active' : ''} onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === current - 3 || i === current + 3) {
+                    html += `<span style="padding: 0.8rem;">...</span>`;
+                }
+            }
+
+            html += `<button class="page-btn" ${current === totalPages ? 'disabled' : ''} onclick="goToPage(${current + 1})">下一页</button>`;
+
+            pagination.innerHTML = html;
+        }
+
+        // 跳转到指定页
+        function goToPage(page) {
+            currentPage = page;
+            loadCheckins();
+        }
+
+        // 日历功能
+        function initTeacherCalendar() {
+            var btn = document.getElementById('calendarToggleBtn');
+            var popup = document.getElementById('calendarPopup');
+            var overlay = document.getElementById('calendarOverlay');
+            if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); if (popup.classList.contains('show')) closeTeacherCalendar(); else openTeacherCalendar(); });
+            if (overlay) overlay.addEventListener('click', function() { closeTeacherCalendar(); });
+            document.getElementById('clearFilterBtn').addEventListener('click', function() {
+                filteredDate = null;
+                document.getElementById('calendarFilterInfo').style.display = 'none';
+                currentPage = 1;
+                loadCheckins();
+                buildTeacherCalendar(calendarYear, calendarMonth);
+            });
+            var n = new Date(); calendarYear = n.getFullYear(); calendarMonth = n.getMonth();
+            buildTeacherCalendar(calendarYear, calendarMonth);
+        }
+        function openTeacherCalendar() { document.getElementById('calendarPopup').classList.add('show'); document.getElementById('calendarOverlay').classList.add('show'); }
+        function closeTeacherCalendar() { document.getElementById('calendarPopup').classList.remove('show'); document.getElementById('calendarOverlay').classList.remove('show'); }
+        function buildTeacherCalendar(year, month) {
+            calendarYear = year; calendarMonth = month;
+            var panel = document.getElementById('calendarPanel');
+            var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var firstDay = new Date(year, month, 1);
+            var lastDay = new Date(year, month + 1, 0);
+            var startDow = firstDay.getDay();
+            var dim = lastDay.getDate();
+            var prevLast = new Date(year, month, 0).getDate();
+            var wl = ['日','一','二','三','四','五','六'];
+            var mn = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+            var html = '<div class="calendar-year-month">';
+            html += '<span class="calendar-month-label">' + year + '年 ' + mn[month] + '</span>';
+            html += '<div class="calendar-nav"><button onclick="teacherNavMonth(-1)">◀</button><button onclick="teacherGoToday()">●</button><button onclick="teacherNavMonth(1)">▶</button></div></div>';
+            html += '<div class="calendar-weekdays">';
+            for (var w = 0; w < 7; w++) html += '<span>' + wl[w] + '</span>';
+            html += '</div><div class="calendar-grid">';
+            for (var i = startDow - 1; i >= 0; i--) html += '<div class="calendar-day other-month">' + (prevLast - i) + '</div>';
+            for (var d = 1; d <= dim; d++) {
+                var dobj = new Date(year, month, d); var ds = year + '-' + String(month+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
+                var cls = 'calendar-day';
+                if (dobj.getTime() === today.getTime()) cls += ' today';
+                if (allCheckinDates[ds]) cls += ' checked';
+                if (filteredDate === ds) cls += ' selected';
+                html += '<div class="' + cls + '" data-date="' + ds + '" onclick="teacherSelectDate(\'' + ds + '\')">' + d + '</div>';
+            }
+            var rem = 42 - (startDow + dim);
+            for (var n = 1; n <= rem; n++) html += '<div class="calendar-day other-month">' + n + '</div>';
+            html += '</div>'; panel.innerHTML = html;
+        }
+        window.teacherNavMonth = function(delta) { calendarMonth += delta; if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; } if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; } buildTeacherCalendar(calendarYear, calendarMonth); };
+        window.teacherGoToday = function() { var n = new Date(); calendarYear = n.getFullYear(); calendarMonth = n.getMonth(); filteredDate = null; document.getElementById('calendarFilterInfo').style.display = 'none'; buildTeacherCalendar(calendarYear, calendarMonth); currentPage = 1; loadCheckins(); };
+        window.teacherSelectDate = function(dateStr) {
+            if (filteredDate === dateStr) { filteredDate = null; document.getElementById('calendarFilterInfo').style.display = 'none'; }
+            else { filteredDate = dateStr; document.getElementById('filterDateText').textContent = dateStr; document.getElementById('calendarFilterInfo').style.display = 'inline'; }
+            buildTeacherCalendar(calendarYear, calendarMonth);
+            currentPage = 1;
+            loadCheckins();
+            closeTeacherCalendar();
+        };
+        function updateTeacherCalendarDates() {
+            buildTeacherCalendar(calendarYear, calendarMonth);
+        }
+
+        // 图片模态框
+        function openImageModal(src) {
+            const modal = document.getElementById('imageModal');
+            const img = document.getElementById('imageModalImg');
+            img.src = src;
+            modal.classList.add('show');
+        }
+
+        function closeImageModal() {
+            const modal = document.getElementById('imageModal');
+            modal.classList.remove('show');
+        }
+
+
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeImageModal();
+                closeAppraiseModal();
+            }
+        });
+
+
+
+        // 全局变量 - 资料相关
+        let currentDocumentsStudent = null;
+
+        // 查看学生资料
+        function viewStudentDocuments(studentId, studentName) {
+            currentDocumentsStudent = { id: studentId, name: studentName };
+            document.getElementById('documents-page-title').textContent = `${studentName} 的实习协议`;
+            showPage('documents-page');
+            loadDocuments();
+        }
+
+        // 加载学生实习协议列表
+        function loadDocuments() {
+            const token = SessionManager.getToken();
+            const container = document.getElementById('documents-container');
+
+            console.log('开始获取学生实习协议，学生ID:', currentDocumentsStudent?.id);
+            console.log('Token:', token ? '存在' : '缺失');
+
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">⏳</div><div>加载中...</div></div>';
+
+            fetch(`/api/teachers/students/${currentDocumentsStudent.id}/documents`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(response => {
+                    console.log('收到响应，状态码:', response.status);
+                    if (!response.ok) {
+                        console.error('HTTP错误:', response.status, response.statusText);
+                        return response.text().then(text => {
+                            console.error('响应内容:', text.substring(0, 200));
+                            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                        });
+                    }
+                    return response.text().then(text => {
+                        try {
+                            return JSON.parse(text);
+                        } catch (e) {
+                            console.error('JSON解析失败，响应内容:', text.substring(0, 200));
+                            throw new Error('响应不是有效的JSON');
+                        }
+                    });
+                })
+                .then(data => {
+                    console.log('API响应数据:', data);
+                    if (data.code === 200) {
+                        renderDocuments(data.data);
+                    } else {
+                        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div>加载失败</div></div>';
+                        showToast(`获取实习协议失败：${data.error || data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('获取实习协议失败:', error);
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">❌</div><div>网络错误，请稍后重试</div></div>';
+                    showToast('网络错误: ' + error.message, 'error');
+                });
+        }
+
+        // 渲染实习协议列表
+        function renderDocuments(documents) {
+            const container = document.getElementById('documents-container');
+
+            if (!documents || documents.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><div>暂无上传实习协议</div></div>';
+                return;
+            }
+
+            container.innerHTML = documents.map(doc => {
+                let statusClass = 'tag-warning';
+                let statusName = '待鉴定';
+                if (doc.status === 'approved') {
+                    statusClass = 'tag-success';
+                    statusName = '已通过';
+                } else if (doc.status === 'rejected') {
+                    statusClass = 'tag-primary';
+                    statusName = '已驳回';
+                }
+
+                let appraisalHtml = '';
+                if (doc.status !== 'pending') {
+                    appraisalHtml = `
+                        <div class="appraisal-result">
+                            <div class="appraisal-header">
+                                <span class="${statusClass}">${statusName}</span>
+                                ${doc.score ? `<span class="appraisal-score">${doc.score}</span>` : ''}
+                            </div>
+                            ${doc.comment ? `<div class="appraisal-comment">${escapeHtml(doc.comment)}</div>` : ''}
+                            <div class="appraisal-info">
+                                ${doc.teacherName ? `鉴定人：${escapeHtml(doc.teacherName)}` : ''}
+                                ${doc.appraisedAt ? ` | 鉴定时间：${formatDateTime(doc.appraisedAt)}` : ''}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="document-card">
+                        <div class="document-header">
+                            <div>
+                                <div class="document-type">${escapeHtml(doc.typeName)}</div>
+                                <div class="document-meta">
+                                    文件名：${escapeHtml(doc.fileName)} | 上传时间：${formatDateTime(doc.createdAt)}
+                                </div>
+                            </div>
+                            <div class="table-actions">
+                                <span class="${statusClass}">${statusName}</span>
+                            </div>
+                        </div>
+                        <img class="document-preview" src="${fixImageUrl(doc.fileUrl)}" alt="${escapeHtml(doc.fileName)}" onclick="openImageModal('${fixImageUrl(doc.fileUrl)}')">
+                        ${appraisalHtml}
+                        <div class="btn-group" style="margin-top: 1.6rem;">
+                            <button class="btn btn-primary" onclick="openAppraiseModal('${doc.id}')">${doc.status === 'pending' ? '鉴定' : '重新鉴定'}</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 打开鉴定模态框
+        function openAppraiseModal(documentId) {
+            document.getElementById('appraiseDocumentId').value = documentId;
+            document.getElementById('appraiseStatus').value = 'approved';
+            document.getElementById('appraiseScore').value = '';
+            document.getElementById('appraiseComment').value = '';
+            document.getElementById('appraiseModal').classList.add('show');
+        }
+
+        // 关闭鉴定模态框
+        function closeAppraiseModal() {
+            document.getElementById('appraiseModal').classList.remove('show');
+        }
+
+        // 鉴定表单提交
+
+
+        // 切换菜单显示/隐藏
+        function toggleMenu(checkinId) {
+            const menu = document.getElementById(`menu-${checkinId}`);
+            const isVisible = menu.style.display !== 'none';
+
+            // 先关闭所有其他菜单
+            document.querySelectorAll('.dropdown-menu').forEach(m => {
+                m.style.display = 'none';
+            });
+
+            // 切换当前菜单
+            if (!isVisible) {
+                menu.style.display = 'block';
+            }
+        }
+
+
+
+        // 聚焦到评论输入框
+        function focusComment(checkinId) {
+            const textarea = document.getElementById(`comment-text-${checkinId}`);
+            const commentForm = document.getElementById(`comment-form-${checkinId}`);
+
+            // 关闭菜单
+            document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                menu.style.display = 'none';
+            });
+
+            // 滚动到评论框
+            commentForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+            // 聚焦并高亮
+            textarea.focus();
+            textarea.style.borderColor = 'var(--primary-color)';
+            setTimeout(() => {
+                textarea.style.borderColor = '';
+            }, 1000);
+        }
+
+        // 切换批量删除模式
+        function toggleBatchDeleteMode() {
+            isBatchDeleteMode = !isBatchDeleteMode;
+            updateBatchDeleteUI();
+            loadCheckins();
+        }
+
+        // 退出批量删除模式
+        function exitBatchDeleteMode() {
+            isBatchDeleteMode = false;
+            selectedCheckinIds = [];
+            updateBatchDeleteUI();
+            loadCheckins();
+        }
+
+        // 更新批量删除UI
+        function updateBatchDeleteUI() {
+            var bdb = document.getElementById('batchDeleteBtn');
+            var cdb = document.getElementById('confirmDeleteBtn');
+            var cbb = document.getElementById('cancelBatchBtn');
+
+            if (isBatchDeleteMode) {
+                if (bdb) bdb.style.display = 'none';
+                if (cdb) cdb.style.display = 'inline-block';
+                if (cbb) cbb.style.display = 'inline-block';
+            } else {
+                if (bdb) bdb.style.display = 'inline-block';
+                if (cdb) cdb.style.display = 'none';
+                if (cbb) cbb.style.display = 'none';
+            }
+
+            updateSelectionInfo();
+        }
+
+        // 切换打卡记录选择
+        function toggleCheckinSelection(checkinId) {
+            const index = selectedCheckinIds.indexOf(checkinId);
+            if (index === -1) {
+                selectedCheckinIds.push(checkinId);
+            } else {
+                selectedCheckinIds.splice(index, 1);
+            }
+            updateSelectionInfo();
+            loadCheckins();
+        }
+
+        // 全选/取消全选
+        function toggleSelectAll() {
+            var selectAllCheckbox = document.getElementById('selectAllCheckins');
+            if (!selectAllCheckbox) return;
+            if (selectAllCheckbox.checked) {
+                const currentCheckinIds = currentCheckins.map(c => c.checkinId);
+                selectedCheckinIds = [...new Set([...selectedCheckinIds, ...currentCheckinIds])];
+            } else {
+                const currentCheckinIds = new Set(currentCheckins.map(c => c.checkinId));
+                selectedCheckinIds = selectedCheckinIds.filter(id => !currentCheckinIds.has(id));
+            }
+            loadCheckins();
+        }
+
+        // 清空选择
+        function clearSelection() {
+            selectedCheckinIds = [];
+            loadCheckins();
+        }
+
+        // 更新选择信息
+        function updateSelectionInfo() {
+            var selectionInfo = document.getElementById('selectionInfo');
+            var selectAllCheckbox = document.getElementById('selectAllCheckins');
+            if (selectionInfo) selectionInfo.textContent = `已选择 ${selectedCheckinIds.length} 条记录`;
+            if (selectAllCheckbox && currentCheckins.length > 0) {
+                var currentCheckinIds = currentCheckins.map(function(c) { return c.checkinId; });
+                var allSelected = currentCheckinIds.every(function(id) { return selectedCheckinIds.includes(id); });
+                selectAllCheckbox.checked = allSelected;
+            }
+        }
+
+        // 打开单个删除确认模态框
+        function openDeleteCheckinModal(checkinId, content) {
+            deleteCheckinId = checkinId;
+            document.getElementById('deleteCheckinMessage').innerHTML = `确定要删除这条打卡记录吗？此操作不可恢复。<br><br><span style="color: var(--neutral-gray-dark);">内容摘要：${content}</span>`;
+            document.getElementById('deleteCheckinModal').classList.add('show');
+        }
+
+        // 关闭单个删除确认模态框
+        function closeDeleteCheckinModal() {
+            deleteCheckinId = null;
+            document.getElementById('deleteCheckinModal').classList.remove('show');
+        }
+
+        // 确认删除单个打卡记录
+        function confirmDeleteCheckin() {
+            if (!deleteCheckinId) return;
+
+            const token = SessionManager.getToken();
+
+            console.log('发送删除请求，ID:', deleteCheckinId);
+
+            fetch(`/api/teachers/checkins/delete/${deleteCheckinId}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        showToast('打卡记录删除成功！', 'success');
+                        closeDeleteCheckinModal();
+                        selectedCheckinIds = selectedCheckinIds.filter(id => id !== deleteCheckinId);
+                        isBatchDeleteMode = false;
+                        loadCheckins();
+                    } else {
+                        showToast(`删除失败：${data.error || data.message}`, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('删除失败:', error);
+                    showToast('网络错误，请稍后重试', 'error');
+                });
+        }
+
+        // 打开批量删除模态框
+        function openBatchDeleteModal() {
+            document.getElementById('batchDeleteModal').classList.add('show');
+            document.getElementById('selectedCount').textContent = selectedCheckinIds.length;
+            document.querySelector('input[name="deleteType"][value="selected"]').checked = true;
+            updateDeleteOptions();
+        }
+
+        // 关闭批量删除模态框
+        function closeBatchDeleteModal() {
+            document.getElementById('batchDeleteModal').classList.remove('show');
+        }
+
+        // 更新删除选项显示
+        function updateDeleteOptions() {
+            const deleteType = document.querySelector('input[name="deleteType"]:checked').value;
+            const byDateOptions = document.getElementById('byDateOptions');
+            const selectedCountInfo = document.getElementById('selectedCountInfo');
+
+            if (deleteType === 'byDate') {
+                byDateOptions.style.display = 'block';
+                selectedCountInfo.style.display = 'none';
+            } else if (deleteType === 'all') {
+                byDateOptions.style.display = 'none';
+                selectedCountInfo.style.display = 'none';
+            } else {
+                byDateOptions.style.display = 'none';
+                selectedCountInfo.style.display = 'block';
+                document.getElementById('selectedCount').textContent = selectedCheckinIds.length;
+            }
+        }
+
+        // 确认批量删除
+        function confirmBatchDelete() {
+            const token = SessionManager.getToken();
+            const deleteType = document.querySelector('input[name="deleteType"]:checked').value;
+
+            if (deleteType === 'selected') {
+                if (selectedCheckinIds.length === 0) {
+                    showToast('请先选择要删除的打卡记录', 'error');
+                    return;
+                }
+
+                fetch('/api/teachers/checkins/batch-delete', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        studentId: currentStudent.id,
+                        checkinIds: selectedCheckinIds
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.code === 200) {
+                            showToast(`成功删除 ${data.data.deletedCount} 条打卡记录！`, 'success');
+                            closeBatchDeleteModal();
+                            selectedCheckinIds = [];
+                            loadCheckins();
+                        } else {
+                            showToast(`删除失败：${data.error || data.message}`, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('删除失败:', error);
+                        showToast('网络错误，请稍后重试', 'error');
+                    });
+
+            } else if (deleteType === 'byDate') {
+                const deleteDate = document.getElementById('deleteDate').value;
+                if (!deleteDate) {
+                    showToast('请选择日期', 'error');
+                    return;
+                }
+
+                fetch('/api/teachers/checkins/delete-by-date', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        studentId: currentStudent.id,
+                        date: deleteDate
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.code === 200) {
+                            showToast(`成功删除 ${data.data.deletedCount} 条打卡记录！`, 'success');
+                            closeBatchDeleteModal();
+                            loadCheckins();
+                        } else {
+                            showToast(`删除失败：${data.error || data.message}`, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('删除失败:', error);
+                        showToast('网络错误，请稍后重试', 'error');
+                    });
+
+            } else if (deleteType === 'all') {
+                if (!confirm('确定要删除该学生的所有打卡记录吗？此操作不可恢复！')) {
+                    return;
+                }
+
+                fetch('/api/teachers/checkins/delete-all', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        studentId: currentStudent.id
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.code === 200) {
+                            showToast(`成功删除 ${data.data.deletedCount} 条打卡记录！`, 'success');
+                            closeBatchDeleteModal();
+                            selectedCheckinIds = [];
+                            loadCheckins();
+                        } else {
+                            showToast(`删除失败：${data.error || data.message}`, 'error');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('删除失败:', error);
+                        showToast('网络错误，请稍后重试', 'error');
+                    });
+            }
+        }
+
+
+
+        // 初始化DOM元素
+        function initDOMElements() {
+            userInfo = document.querySelector('.user-info span');
+            userAvatar = document.querySelector('.user-avatar');
+            toast = document.getElementById('toast');
+            functionCards = document.querySelectorAll('.function-card');
+        }
+
+        // 绑定事件监听器
+        function bindEventListeners() {
+            // 功能卡片点击事件
+            functionCards.forEach(card => {
+                card.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetPage = this.dataset.page;
+                    const cardId = this.id;
+
+                    if (cardId === 'messages-card') {
+                        // 跳转到消息页面
+                        window.location.href = 'teacher-messages.html';
+                    } else if (targetPage === 'students') {
+                        showPage('students-page');
+                        getStudentsList();
+                    } else if (targetPage === 'profile') {
+                        showPage('profile-page');
+                    }
+                });
+            });
+
+            // 个人信息表单提交
+            const profileForm = document.getElementById('profileForm');
+            if (profileForm) {
+                profileForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const token = SessionManager.getToken();
+
+                    const formData = {
+                        name: document.getElementById('name').value,
+                        department: document.getElementById('department').value,
+                        phone: document.getElementById('phoneInput').value
+                    };
+
+                    fetch('/api/teachers/profile', {
+                        method: 'PUT',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.code === 200) {
+                                showToast('信息保存成功！', 'success');
+                                getTeacherProfile();
+                            } else {
+                                showToast(`保存失败：${data.error}`, 'error');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('保存失败:', error);
+                            showToast('网络错误，请稍后重试', 'error');
+                        });
+                });
+            }
+
+            // 删除打卡确认模态框点击外部关闭
+            const deleteCheckinModal = document.getElementById('deleteCheckinModal');
+            if (deleteCheckinModal) {
+                deleteCheckinModal.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        closeDeleteCheckinModal();
+                    }
+                });
+            }
+
+            // 批量删除模态框点击外部关闭
+            const batchDeleteModal = document.getElementById('batchDeleteModal');
+            if (batchDeleteModal) {
+                batchDeleteModal.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        closeBatchDeleteModal();
+                    }
+                });
+            }
+
+            // 实习协议鉴定模态框点击外部关闭
+            const appraiseModal = document.getElementById('appraiseModal');
+            if (appraiseModal) {
+                appraiseModal.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        closeAppraiseModal();
+                    }
+                });
+            }
+
+            // 图片模态框点击外部关闭
+            const imageModal = document.getElementById('imageModal');
+            if (imageModal) {
+                imageModal.addEventListener('click', function (e) {
+                    if (e.target === this) {
+                        closeImageModal();
+                    }
+                });
+            }
+
+            // 实习协议鉴定表单提交
+            const appraiseForm = document.getElementById('appraiseForm');
+            if (appraiseForm) {
+                appraiseForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    const token = SessionManager.getToken();
+                    const documentId = document.getElementById('appraiseDocumentId').value;
+
+                    const formData = {
+                        status: document.getElementById('appraiseStatus').value,
+                        score: document.getElementById('appraiseScore').value || null,
+                        comment: document.getElementById('appraiseComment').value || null
+                    };
+
+                    fetch(`/api/teachers/documents/${documentId}/appraise`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify(formData)
+                    })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.code === 200) {
+                                showToast('鉴定成功！', 'success');
+                                closeAppraiseModal();
+                                loadDocuments();
+                            } else {
+                                showToast(`鉴定失败：${data.error}`, 'error');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('鉴定失败:', error);
+                            showToast('网络错误，请稍后重试', 'error');
+                        });
+                });
+            }
+
+            // 点击页面其他地方关闭菜单
+            document.addEventListener('click', function (e) {
+                if (!e.target.closest('.menu-container')) {
+                    document.querySelectorAll('.dropdown-menu').forEach(menu => {
+                        menu.style.display = 'none';
+                    });
+                }
+            });
+        }
+
+        // 页面加载时执行
+        window.onload = function () {
+            initDOMElements();
+            bindEventListeners();
+            if (checkLoginStatus()) {
+                getTeacherProfile();
+            }
+        };
+    </script>
+</body>
+
+</html>

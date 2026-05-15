@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三一职院云就业平台 - 实习协议上传</title>
+    <style>
+        :root {
+            --primary-color: #c6000b;
+            --primary-hover: #ce120b;
+            --white: #ffffff;
+            --neutral-black: #333333;
+            --neutral-gray-dark: #666666;
+            --neutral-gray-medium: #999999;
+            --neutral-gray-light: #f6f6f6;
+            --disabled-gray: #b3b3b3;
+            --border-radius-sm: 0.22rem;
+            --border-radius-md: 0.27rem;
+            --border-radius-lg: 0.4rem;
+            --box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.13);
+            --transition: All 0.3s ease-in-out;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            color: var(--neutral-black);
+            background-color: var(--neutral-gray-light);
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: var(--white);
+            padding: 16px 20px;
+            box-shadow: 0rem 0.21rem 0.22rem rgba(0, 0, 0, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .back-btn {
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: var(--border-radius-sm);
+            background: transparent;
+            color: var(--white);
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+
+        .back-btn:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .user-name {
+            font-size: 14px;
+        }
+
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 24px;
+            color: var(--neutral-black);
+        }
+
+        .info-card {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .info-card h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--neutral-black);
+            border-bottom: 1px solid var(--neutral-gray-light);
+            padding-bottom: 14px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 22px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--white);
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--primary-color);
+            color: var(--white);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--disabled-gray);
+            border-radius: 8px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(198, 0, 11, 0.05);
+        }
+
+        .upload-area.dragover {
+            border-color: var(--primary-color);
+            background-color: rgba(198, 0, 11, 0.1);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--neutral-gray-medium);
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 15px;
+            color: var(--neutral-gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .upload-hint {
+            font-size: 13px;
+            color: var(--neutral-gray-medium);
+        }
+
+        .upload-progress {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: var(--neutral-gray-light);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: var(--neutral-gray-medium);
+            margin-top: 8px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .document-list {
+            background-color: var(--white);
+            border-radius: 8px;
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .document-list .list-header {
+            padding: 14px 20px;
+            background-color: var(--neutral-gray-light);
+            border-bottom: 1px solid var(--disabled-gray);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+            transition: var(--transition);
+        }
+
+        .document-item:hover {
+            background-color: var(--neutral-gray-light);
+        }
+
+        .document-item:last-child {
+            border-bottom: none;
+        }
+
+        .document-preview {
+            width: 56px;
+            height: 56px;
+            border-radius: 6px;
+            background-color: var(--neutral-gray-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 14px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .document-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--neutral-black);
+            margin-bottom: 4px;
+        }
+
+        .document-meta {
+            font-size: 12px;
+            color: var(--neutral-gray-medium);
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .tag-success {
+            background-color: rgba(0, 128, 0, 0.1);
+            color: #008000;
+        }
+
+        .tag-warning {
+            background-color: rgba(255, 165, 0, 0.1);
+            color: #ffa500;
+        }
+
+        .tag-primary {
+            background-color: rgba(198, 0, 11, 0.1);
+            color: var(--primary-color);
+        }
+
+        .appraisal-result {
+            background-color: var(--neutral-gray-light);
+            border-radius: 6px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .appraisal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .appraisal-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .appraisal-comment {
+            font-size: 14px;
+            color: var(--neutral-gray-dark);
+            line-height: 1.6;
+        }
+
+        .appraisal-info {
+            font-size: 12px;
+            color: var(--neutral-gray-medium);
+            margin-top: 8px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--white);
+            border-radius: 8px;
+            padding: 24px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--neutral-gray-light);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--neutral-gray-medium);
+            line-height: 1;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.78);
+            color: var(--white);
+            padding: 12px 28px;
+            border-radius: var(--border-radius-md);
+            font-size: 14px;
+            z-index: 3000;
+            display: none;
+            pointer-events: none;
+        }
+
+        .toast.show {
+            display: block;
+            animation: fadeInOut 2s ease-in-out;
+        }
+
+        @keyframes fadeInOut {
+            0% {
+                opacity: 0;
+            }
+
+            20% {
+                opacity: 1;
+            }
+
+            80% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 12px;
+            }
+
+            .info-card {
+                padding: 16px;
+            }
+
+            .btn-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left">
+                <button class="back-btn" onclick="window.location.href='student.html'">← 返回</button>
+                <h1 class="header-title">实习协议上传</h1>
+            </div>
+            <span class="user-name" id="headerUserName">学生</span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <h2 class="page-title">实习协议管理</h2>
+
+        <div class="info-card" id="upload-section">
+            <h3>上传实习协议</h3>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">点击或拖拽实习协议图片到此处上传</div>
+                <div class="upload-hint">支持 JPG、PNG、GIF、BMP、WEBP 格式，最大 10MB</div>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+            </div>
+            <div class="upload-progress" id="uploadProgress">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">上传中... 0%</div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="uploadBtn">上传实习协议</button>
+            </div>
+        </div>
+
+        <div class="document-list" id="documentList">
+            <div class="list-header">已上传实习资料</div>
+            <div id="documentItems">
+                <div style="padding: 40px; text-align: center; color: var(--neutral-gray-medium);">暂无上传资料</div>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal" id="documentDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="docDetailTitle">资料详情</h3>
+                <button class="modal-close" id="closeDocModal">&times;</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img id="docDetailImage" src="" style="max-width: 100%; max-height: 500px; border-radius: 5px;">
+            </div>
+            <div id="docDetailInfo" style="margin-bottom: 20px;"></div>
+            <div id="docAppraisalResult" style="display: none;">
+                <h4 style="margin-bottom: 12px; font-size: 16px;">鉴定结果</h4>
+                <div class="appraisal-result">
+                    <div class="appraisal-header">
+                        <span id="docAppraisalStatus">已通过</span>
+                        <span class="appraisal-score" id="docAppraisalScore">90</span>
+                    </div>
+                    <div class="appraisal-comment" id="docAppraisalComment"></div>
+                    <div class="appraisal-info" id="docAppraisalInfo"></div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button type="button" class="btn btn-secondary" id="closeDocDetailBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/session-manager.js"></script>
+    <script src="js/image-utils.js"></script>
+    <script>
+        var selectedFile = null;
+        var currentUserId = null;
+        var currentDocuments = [];
+
+        function showToast(message) {
+            var toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(function () { toast.classList.remove('show'); }, 2000);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            var date = new Date(dateStr);
+            return date.getFullYear() + '-' +
+                String(date.getMonth() + 1).padStart(2, '0') + '-' +
+                String(date.getDate()).padStart(2, '0') + ' ' +
+                String(date.getHours()).padStart(2, '0') + ':' +
+                String(date.getMinutes()).padStart(2, '0');
+        }
+
+        function getDocuments() {
+            var token = SessionManager.getToken();
+            fetch('/api/students/documents', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + token
+                }
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.code === 200) {
+                        currentDocuments = data.data;
+                        renderDocuments(data.data);
+                    }
+                })
+                .catch(function (error) {
+                    console.error('获取资料列表失败:', error);
+                });
+        }
+
+        function renderDocuments(documents) {
+            var items = document.getElementById('documentItems');
+            if (!documents || documents.length === 0) {
+                items.innerHTML = '<div style="padding: 40px; text-align: center; color: var(--neutral-gray-medium);">暂无上传资料</div>';
+                return;
+            }
+
+            items.innerHTML = documents.map(function (doc) {
+                var statusClass = 'tag-warning';
+                if (doc.status === 'approved') statusClass = 'tag-success';
+                if (doc.status === 'rejected') statusClass = 'tag-primary';
+                var imgUrl = fixImageUrl(doc.fileUrl);
+
+                return '<div class="document-item" data-id="' + doc.id + '">' +
+                    '<div class="document-preview">' +
+                    '<img src="' + imgUrl + '" alt="' + doc.fileName + '" ' +
+                    'onclick="viewDocument(\'' + doc.id + '\')" style="cursor:pointer;" ' +
+                    'onerror="this.src=\'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>\'">' +
+                    '</div>' +
+                    '<div class="document-info">' +
+                    '<div class="document-name">' + doc.typeName + ' - ' + doc.fileName + '</div>' +
+                    '<div class="document-meta">上传时间：' + formatDate(doc.createdAt) +
+                    '<span class="tag ' + statusClass + '" style="margin-left:8px;">' + doc.statusName + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="document-actions">' +
+                    '<button class="btn btn-secondary" onclick="viewDocument(\'' + doc.id + '\')">查看</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function viewDocument(docId) {
+            var doc = currentDocuments.find(function (d) { return d.id === docId; });
+            if (!doc) { showToast('未找到该资料'); return; }
+
+            var imgUrl = fixImageUrl(doc.fileUrl);
+            document.getElementById('docDetailTitle').textContent = doc.typeName + ' - ' + doc.fileName;
+            document.getElementById('docDetailImage').src = imgUrl;
+            document.getElementById('docDetailImage').onclick = function () { window.open(imgUrl, '_blank'); };
+            document.getElementById('docDetailImage').style.cursor = 'pointer';
+
+            var statusClass = 'tag-warning';
+            if (doc.status === 'approved') statusClass = 'tag-success';
+            if (doc.status === 'rejected') statusClass = 'tag-primary';
+
+            document.getElementById('docDetailInfo').innerHTML =
+                '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<span>状态：<span class="tag ' + statusClass + '">' + doc.statusName + '</span></span>' +
+                '<span style="color:#999; font-size:12px;">上传时间：' + formatDate(doc.createdAt) + '</span>' +
+                '</div>';
+
+            var appraisalResult = document.getElementById('docAppraisalResult');
+            if (doc.status !== 'pending') {
+                appraisalResult.style.display = 'block';
+                document.getElementById('docAppraisalStatus').textContent = doc.statusName;
+                document.getElementById('docAppraisalScore').textContent = doc.score || '-';
+                document.getElementById('docAppraisalComment').textContent = doc.comment || '暂无评语';
+                if (doc.teacherName && doc.appraisedAt) {
+                    document.getElementById('docAppraisalInfo').textContent =
+                        '鉴定人：' + doc.teacherName + ' | 鉴定时间：' + formatDate(doc.appraisedAt);
+                } else {
+                    document.getElementById('docAppraisalInfo').textContent = '';
+                }
+            } else {
+                appraisalResult.style.display = 'none';
+            }
+
+            document.getElementById('documentDetailModal').classList.add('show');
+        }
+
+        function closeDocModal() { document.getElementById('documentDetailModal').classList.remove('show'); }
+
+        function uploadDocument() {
+            if (!selectedFile) {
+                showToast('请先选择要上传的文件');
+                return;
+            }
+
+            var token = SessionManager.getToken();
+            var formData = new FormData();
+            formData.append('file', selectedFile);
+            formData.append('type', 'agreement');
+
+            var uploadProgress = document.getElementById('uploadProgress');
+            var progressFill = document.getElementById('progressFill');
+            var progressText = document.getElementById('progressText');
+
+            uploadProgress.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = '上传中... 0%';
+
+            var xhr = new XMLHttpRequest();
+
+            xhr.upload.addEventListener('progress', function (e) {
+                if (e.lengthComputable) {
+                    var percent = (e.loaded / e.total) * 100;
+                    progressFill.style.width = percent + '%';
+                    progressText.textContent = '上传中... ' + Math.round(percent) + '%';
+                }
+            });
+
+            xhr.addEventListener('load', function () {
+                uploadProgress.style.display = 'none';
+                try {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data.code === 200) {
+                        showToast('上传成功！');
+                        selectedFile = null;
+                        document.getElementById('fileInput').value = '';
+                        document.getElementById('uploadArea').querySelector('.upload-text').textContent = '点击或拖拽实习协议图片到此处上传';
+                        document.getElementById('uploadArea').querySelector('.upload-hint').textContent = '支持 JPG、PNG、GIF、BMP、WEBP 格式，最大 10MB';
+                        getDocuments();
+                    } else {
+                        showToast('上传失败：' + (data.error || '未知错误'));
+                    }
+                } catch (error) {
+                    showToast('上传失败，请稍后重试');
+                }
+            });
+
+            xhr.addEventListener('error', function () {
+                uploadProgress.style.display = 'none';
+                showToast('上传失败，请稍后重试');
+            });
+
+            xhr.open('POST', '/api/students/upload');
+            xhr.setRequestHeader('Authorization', 'Bearer ' + token);
+            xhr.send(formData);
+        }
+
+        function init() {
+            if (!SessionManager.init()) {
+                window.location.href = 'login.html';
+                return;
+            }
+            var user = SessionManager.getUserInfo();
+            if (user) {
+                currentUserId = user.userId || user.studentId;
+                document.getElementById('headerUserName').textContent = user.name;
+            }
+            getDocuments();
+        }
+
+        var uploadArea = document.getElementById('uploadArea');
+        var fileInput = document.getElementById('fileInput');
+
+        if (uploadArea) {
+            uploadArea.addEventListener('click', function () { fileInput.click(); });
+
+            uploadArea.addEventListener('dragover', function (e) {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', function () {
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', function (e) {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    selectedFile = e.dataTransfer.files[0];
+                    uploadArea.querySelector('.upload-text').textContent = '已选择：' + selectedFile.name;
+                    uploadArea.querySelector('.upload-hint').textContent = '文件大小：' + (selectedFile.size / 1024 / 1024).toFixed(2) + 'MB';
+                }
+            });
+        }
+
+        if (fileInput) {
+            fileInput.addEventListener('change', function (e) {
+                if (e.target.files && e.target.files[0]) {
+                    selectedFile = e.target.files[0];
+                    uploadArea.querySelector('.upload-text').textContent = '已选择：' + selectedFile.name;
+                    uploadArea.querySelector('.upload-hint').textContent = '文件大小：' + (selectedFile.size / 1024 / 1024).toFixed(2) + 'MB';
+                }
+            });
+        }
+
+        document.getElementById('uploadBtn').addEventListener('click', uploadDocument);
+        document.getElementById('closeDocModal').addEventListener('click', closeDocModal);
+        document.getElementById('closeDocDetailBtn').addEventListener('click', closeDocModal);
+
+        document.getElementById('documentDetailModal').addEventListener('click', function (e) {
+            if (e.target === this) closeDocModal();
+        });
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
