@@ -101,7 +101,7 @@ table tr:hover{background:rgba(198,0,11,.03)}
 var token, currentUser;
 document.addEventListener('DOMContentLoaded',function(){
 var s=SessionManager.getSession('company');
-if(!s){window.location.href='company-login.html';return}
+if(!s){window.location.href='login.html';return}
 token=s.token;currentUser=s.userInfo;
 document.getElementById('headerUser').textContent=currentUser.companyName||currentUser.name;
 initTabs();loadProfile();
@@ -126,7 +126,7 @@ if(body)opts.body=JSON.stringify(body);
 return fetch('/api/company'+url,opts).then(function(r){return r.json()});
 }
 function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show')},2000)}
-function logout(){SessionManager.clearSession('company');window.location.href='company-login.html'}
+function logout(){SessionManager.clearSession('company');window.location.href='login.html'}
 
 // 企业信息
 function loadProfile(){
