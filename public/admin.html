@@ -480,6 +480,56 @@
       color: var(--success-color);
     }
 
+
+    .badge-warning {
+      background-color: rgba(255, 152, 0, 0.1);
+      color: var(--warning-color);
+    }
+
+    .badge-info {
+      background-color: rgba(33, 150, 243, 0.1);
+      color: #2196F3;
+    }
+
+    .badge-danger {
+      background-color: rgba(229, 57, 53, 0.1);
+      color: var(--danger-color);
+    }
+
+    .btn-warning {
+      background-color: var(--warning-color);
+      color: white;
+    }
+
+    .btn-warning:hover {
+      background-color: #e68900;
+    }
+
+    .btn-info {
+      background-color: #2196F3;
+      color: white;
+    }
+
+    .btn-info:hover {
+      background-color: #1976D2;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: var(--border-radius-sm);
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      transition: var(--transition);
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+    }
+
     /* Loading */
     .loading {
       text-align: center;
@@ -510,6 +560,7 @@
       <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-color:transparent">📊 统计报表</button>
       <button class="tab-btn" data-tab="assignment" onclick="switchTab('assignment')">📋 学生分配</button>
       <button class="tab-btn" data-tab="companies" onclick="switchTab('companies')">🏢 企业管理</button>
+      <button class="tab-btn" data-tab="jobs" onclick="switchTab('jobs')">💼 招聘管理</button>
       <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">📝 操作日志</button>
     </div>
 
@@ -720,6 +771,55 @@
       <div class="pagination" id="companies-pagination"></div>
     </div>
 
+
+    <!-- Jobs Tab -->
+    <div id="tab-jobs" class="tab-content">
+      <h2 class="page-title">💼 招聘管理</h2>
+
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="form-group">
+            <label>关键词</label>
+            <input type="text" id="job-keyword" placeholder="企业名称/岗位" onkeyup="if(event.key==='Enter')loadJobs(1)">
+          </div>
+          <div class="form-group">
+            <label>状态</label>
+            <select id="job-status-filter" onchange="loadJobs(1)">
+              <option value="">全部</option>
+              <option value="active">上架中</option>
+              <option value="closed">已下架</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="loadJobs(1)">🔍 查询</button>
+            <button class="btn btn-success" onclick="openJobModal()">＋ 发布招聘</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table id="jobs-table">
+          <thead>
+            <tr>
+              <th>企业名称</th>
+              <th>岗位</th>
+              <th>薪资</th>
+              <th>工作地点</th>
+              <th>状态</th>
+              <th>发布时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-tbody">
+            <tr><td colspan="7" class="loading">加载中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination" id="jobs-pagination"></div>
+    </div>
+
+
   </main>
 
   <!-- Add/Edit Student Modal -->
@@ -849,6 +949,90 @@
       </div>
     </div>
   </div>
+
+
+  <!-- Job Modal -->
+  <div class="modal" id="job-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="job-modal-title">发布招聘信息</h3>
+        <button class="modal-close" onclick="closeJobModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="job-form">
+          <input type="hidden" id="job-id">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="form-group">
+              <label>企业名称 *</label>
+              <input type="text" id="job-company-name" placeholder="请输入企业名称" required>
+            </div>
+            <div class="form-group">
+              <label>岗位名称 *</label>
+              <input type="text" id="job-position" placeholder="请输入岗位名称" required>
+            </div>
+            <div class="form-group">
+              <label>薪资范围</label>
+              <input type="text" id="job-salary" placeholder="如：8K-15K">
+            </div>
+            <div class="form-group">
+              <label>工作地点</label>
+              <input type="text" id="job-location" placeholder="请输入工作地点">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>岗位要求</label>
+            <textarea id="job-requirements" rows="3" placeholder="请输入岗位要求"></textarea>
+          </div>
+          <div class="form-group">
+            <label>岗位描述</label>
+            <textarea id="job-description" rows="3" placeholder="请输入岗位描述"></textarea>
+          </div>
+          <div class="form-group">
+            <label>联系方式</label>
+            <input type="text" id="job-contact" placeholder="请输入联系方式">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeJobModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitJobForm()">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applications Modal -->
+  <div class="modal" id="applications-modal">
+    <div class="modal-content" style="max-width:900px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="applications-job-title">投递列表</h3>
+        <button class="modal-close" onclick="closeApplicationsModal()">×</button>
+      </div>
+      <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>学生姓名</th>
+                <th>学号</th>
+                <th>专业</th>
+                <th>班级</th>
+                <th>状态</th>
+                <th>投递时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="applications-tbody">
+              <tr><td colspan="7" class="loading">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeApplicationsModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- Toast -->
   <div class="toast" id="toast"></div>
@@ -1662,6 +1846,217 @@
 
     // Company data state
     let companiesCurrentPage = 1;
+
+
+
+    // ========== 招聘管理 ==========
+    let jobsCurrentPage = 1;
+
+    async function loadJobs(page = 1) {
+      jobsCurrentPage = page;
+      const keyword = document.getElementById('job-keyword')?.value || '';
+      const status = document.getElementById('job-status-filter')?.value || '';
+      const tbody = document.getElementById('jobs-tbody');
+      const pagination = document.getElementById('jobs-pagination');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="7" class="loading">加载中...</td></tr>';
+
+      try {
+        const params = new URLSearchParams({ page, pageSize: 10 });
+        if (keyword) params.append('keyword', keyword);
+        if (status) params.append('status', status);
+        const response = await fetch('/api/jobs/admin/list?' + params.toString(), {
+          headers: { 'Authorization': 'Bearer ' + SessionManager.getToken() }
+        });
+        const result = await response.json();
+        if (result.code !== 200) throw new Error(result.message);
+
+        const { list, total } = result.data;
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:3rem;color:#999;">暂无招聘信息</td></tr>';
+          pagination.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = list.map(j => {
+          const stLabel = j.status === 'active' ? '上架中' : '已下架';
+          const stCls = j.status === 'active' ? 'success' : 'warning';
+          const toggleLabel = j.status === 'active' ? '下架' : '上架';
+          const toggleCls = j.status === 'active' ? 'btn-warning' : 'btn-success';
+          return '<tr>' +
+            '<td>' + escapeHtml(j.company_name) + '</td>' +
+            '<td>' + escapeHtml(j.position) + '</td>' +
+            '<td>' + escapeHtml(j.salary_range || '-') + '</td>' +
+            '<td>' + escapeHtml(j.location || '-') + '</td>' +
+            '<td><span class="badge badge-' + stCls + '">' + stLabel + '</span></td>' +
+            '<td>' + formatDate(j.created_at) + '</td>' +
+            '<td><div class="btn-group">' +
+            '<button class="btn btn-sm btn-primary" onclick="openJobModal(' + j.id + ')">编辑</button>' +
+            '<button class="btn btn-sm ' + toggleCls + '" onclick="toggleJobStatus(' + j.id + ')">' + toggleLabel + '</button>' +
+            '<button class="btn btn-sm btn-info" onclick="viewJobApplications(' + j.id + ')">投递</button>' +
+            '</div></td></tr>';
+        }).join('');
+
+        renderPagination(pagination, total, page, 10, 'loadJobs');
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#d9534f;">加载失败: ' + escapeHtml(error.message) + '</td></tr>';
+      }
+    }
+
+    function openJobModal(editId = null) {
+      const modal = document.getElementById('job-modal');
+      const title = document.getElementById('job-modal-title');
+      const form = document.getElementById('job-form');
+      form.reset();
+      document.getElementById('job-id').value = '';
+
+      if (editId) {
+        title.textContent = '编辑招聘信息';
+        fetch('/api/jobs/admin/list?pageSize=100', {
+          headers: { 'Authorization': 'Bearer ' + SessionManager.getToken() }
+        }).then(r => r.json()).then(res => {
+          if (res.code === 200) {
+            const job = res.data.list.find(j => j.id === editId);
+            if (job) {
+              document.getElementById('job-id').value = job.id;
+              document.getElementById('job-company-name').value = job.company_name;
+              document.getElementById('job-position').value = job.position;
+              document.getElementById('job-salary').value = job.salary_range || '';
+              document.getElementById('job-location').value = job.location || '';
+              document.getElementById('job-requirements').value = job.requirements || '';
+              document.getElementById('job-description').value = job.description || '';
+              document.getElementById('job-contact').value = job.contact_info || '';
+            }
+          }
+        });
+      } else {
+        title.textContent = '发布招聘信息';
+      }
+      modal.style.display = 'flex';
+    }
+
+    function closeJobModal() {
+      document.getElementById('job-modal').style.display = 'none';
+    }
+
+    async function submitJobForm() {
+      const id = document.getElementById('job-id').value;
+      const data = {
+        company_name: document.getElementById('job-company-name').value.trim(),
+        position: document.getElementById('job-position').value.trim(),
+        salary_range: document.getElementById('job-salary').value.trim(),
+        location: document.getElementById('job-location').value.trim(),
+        requirements: document.getElementById('job-requirements').value.trim(),
+        description: document.getElementById('job-description').value.trim(),
+        contact_info: document.getElementById('job-contact').value.trim()
+      };
+
+      if (!data.company_name || !data.position) {
+        showToast('企业名称和岗位名称不能为空', 'error');
+        return;
+      }
+
+      try {
+        const token = SessionManager.getToken();
+        const url = id ? '/api/jobs/' + id : '/api/jobs';
+        const method = id ? 'PUT' : 'POST';
+        const response = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        if (result.code === 200 || result.code === 201) {
+          showToast(id ? '更新成功' : '发布成功');
+          closeJobModal();
+          loadJobs(jobsCurrentPage);
+        } else {
+          showToast(result.message || '操作失败', 'error');
+        }
+      } catch (error) {
+        showToast('操作失败: ' + error.message, 'error');
+      }
+    }
+
+    async function toggleJobStatus(id) {
+      if (!confirm('确定要切换该招聘信息的状态吗？')) return;
+      try {
+        const token = SessionManager.getToken();
+        const response = await fetch('/api/jobs/' + id + '/toggle', {
+          method: 'PUT',
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const result = await response.json();
+        if (result.code === 200) {
+          showToast(result.message);
+          loadJobs(jobsCurrentPage);
+        } else {
+          showToast(result.message || '操作失败', 'error');
+        }
+      } catch (error) {
+        showToast('操作失败', 'error');
+      }
+    }
+
+    async function viewJobApplications(jobId) {
+      const modal = document.getElementById('applications-modal');
+      const tbody = document.getElementById('applications-tbody');
+      document.getElementById('applications-job-title').textContent = '加载中...';
+      modal.style.display = 'flex';
+      tbody.innerHTML = '<tr><td colspan="7" class="loading">加载中...</td></tr>';
+
+      try {
+        const token = SessionManager.getToken();
+        const response = await fetch('/api/jobs/' + jobId + '/applications', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        const result = await response.json();
+        if (result.code !== 200) throw new Error(result.message);
+
+        document.getElementById('applications-job-title').textContent = '投递列表 (' + result.data.total + '人)';
+
+        if (!result.data.list || result.data.list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:3rem;color:#999;">暂无投递记录</td></tr>';
+          return;
+        }
+
+        const sm = { pending: '待处理', contacted: '已联系', hired: '已录用', rejected: '已拒绝' };
+        const sc = { pending: 'info', contacted: 'warning', hired: 'success', rejected: 'danger' };
+
+        tbody.innerHTML = result.data.list.map(a => '<tr>' +
+          '<td>' + escapeHtml(a.student_name) + '</td>' +
+          '<td>' + escapeHtml(a.student_id) + '</td>' +
+          '<td>' + escapeHtml(a.major) + '</td>' +
+          '<td>' + escapeHtml(a.class) + '</td>' +
+          '<td><span class="badge badge-' + (sc[a.status] || 'info') + '">' + (sm[a.status] || a.status) + '</span></td>' +
+          '<td>' + formatDate(a.applied_at) + '</td>' +
+          '<td><select onchange="updateAppStatus(' + a.id + ', this.value)" style="padding:4px;border-radius:4px;"><option value="">操作</option><option value="contacted">已联系</option><option value="hired">录用</option><option value="rejected">拒绝</option></select></td></tr>').join('');
+      } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:2rem;color:#d9534f;">加载失败</td></tr>';
+      }
+    }
+
+    async function updateAppStatus(appId, status) {
+      if (!status) return;
+      if (!confirm('确定要将状态改为 "' + ({ contacted: '已联系', hired: '已录用', rejected: '已拒绝' })[status] + '" 吗？')) return;
+      try {
+        const token = SessionManager.getToken();
+        const response = await fetch('/api/jobs/applications/' + appId + '/status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ status })
+        });
+        const result = await response.json();
+        if (result.code === 200) showToast('状态已更新');
+        else showToast(result.message || '更新失败', 'error');
+      } catch (error) {
+        showToast('操作失败', 'error');
+      }
+    }
+
+    function closeApplicationsModal() {
+      document.getElementById('applications-modal').style.display = 'none';
+    }
 
     // Load Companies
     async function loadCompanies(page = 1) {

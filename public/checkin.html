@@ -29,9 +29,10 @@
         .calendar-box .calendar-day:hover{background:rgba(198,0,11,0.1)}
         .calendar-box .calendar-day.other-month{color:var(--disabled-gray);cursor:default}
         .calendar-box .calendar-day.today{border:1.5px solid var(--primary-color);font-weight:700}
-        .calendar-box .calendar-day.checked{background:var(--primary-color);color:var(--white);font-weight:600}
-        .calendar-box .calendar-day.checked.today{border-color:var(--primary-dark)}
-        .calendar-box .calendar-day.selected{box-shadow:0 0 0 2px var(--primary-color);background:var(--primary-color);color:var(--white)}
+        .calendar-box .calendar-day.checked{background-color:rgba(198,0,11,0.12);font-weight:600}
+        .calendar-box .calendar-day.checked::after{content:'';position:absolute;bottom:2px;width:5px;height:5px;border-radius:50%;background-color:var(--primary-color)}
+        .calendar-box .calendar-day.checked.today{background-color:rgba(198,0,11,0.18)}
+        .calendar-box .calendar-day.selected{box-shadow:0 0 0 2px var(--primary-color)}
         .calendar-filter-info{font-size:11px;color:var(--primary-color);text-align:center;display:none}
         .calendar-filter-info .clear-filter{cursor:pointer;text-decoration:underline;color:var(--neutral-gray-medium);margin-left:4px}
         .calendar-legend{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--neutral-gray-medium);justify-content:center}

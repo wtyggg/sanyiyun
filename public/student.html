@@ -812,7 +812,22 @@
                 <div class="list-item-meta">2023-06-01 09:00</div>
             </div>
         </div>
-    </main>
+            <!-- 招聘信息 -->
+        <div class="list" id="job-section" style="display:none;margin-top:2rem;">
+            <div class="list-header">招聘信息</div>
+            <div style="padding:1rem;display:flex;gap:0.8rem;flex-wrap:wrap;background:var(--white);border-radius:var(--border-radius-md);margin-bottom:1rem;">
+                <input type="text" id="job-search" placeholder="搜索企业/岗位..." style="flex:1;min-width:200px;padding:0.6rem 0.8rem;border:1px solid #ddd;border-radius:var(--border-radius-sm);font-size:1rem;" onkeyup="if(event.key==='Enter')loadStudentJobs(1)">
+                <input type="text" id="job-location-filter" placeholder="工作地点" style="flex:0 0 150px;padding:0.6rem 0.8rem;border:1px solid #ddd;border-radius:var(--border-radius-sm);font-size:1rem;" onkeyup="if(event.key==='Enter')loadStudentJobs(1)">
+                <button onclick="loadStudentJobs(1)" style="padding:0.6rem 1.2rem;background:var(--primary-color);color:white;border:none;border-radius:var(--border-radius-sm);cursor:pointer;">搜索</button>
+                <button onclick="loadMyApplications()" style="padding:0.6rem 1.2rem;background:#2196F3;color:white;border:none;border-radius:var(--border-radius-sm);cursor:pointer;">我的投递</button>
+            </div>
+            <div id="job-list-container">
+                <div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">点击上方"搜索"按钮加载招聘信息</div>
+            </div>
+            <div id="job-pagination" style="text-align:center;padding:1rem;"></div>
+        </div>
+
+</main>
 
 
 
@@ -926,7 +941,165 @@
         });
 
         window.onload = checkLoginStatus;
+
+
+  // Utility functions
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+    return year + "-" + month + "-" + day + " " + hours + ":" + minutes;
+  }
+
+  // ========== 招聘信息 ==========
+  let studentJobPage = 1;
+  let currentJobDetailId = null;
+
+  async function loadStudentJobs(page = 1) {
+    studentJobPage = page;
+    const keyword = document.getElementById('job-search')?.value || '';
+    const location = document.getElementById('job-location-filter')?.value || '';
+    const container = document.getElementById('job-list-container');
+    const token = SessionManager.getToken();
+    container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">加载中...</div>';
+    try {
+      const params = new URLSearchParams({ page, pageSize: 10 });
+      if (keyword) params.append('keyword', keyword);
+      if (location) params.append('location', location);
+      const res = await fetch('/api/jobs/student/list?' + params.toString(), { headers: { 'Authorization': 'Bearer ' + token } });
+      const result = await res.json();
+      if (result.code !== 200) throw new Error(result.message);
+      const { list, total } = result.data;
+      if (!list || list.length === 0) {
+        container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">暂无招聘信息</div>';
+        document.getElementById('job-pagination').innerHTML = '';
+        return;
+      }
+      container.innerHTML = list.map(j => '<div class="list-item" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:1rem;" onclick="openJobDetail(' + j.id + ')"><div><div class="list-item-title" style="font-size:1.1rem;font-weight:600;">' + escapeHtml(j.position) + '</div><div style="font-size:0.9rem;color:var(--neutral-gray-dark);margin-top:0.3rem;">' + escapeHtml(j.company_name) + ' | ' + escapeHtml(j.salary_range || '薪资面议') + '</div><div style="font-size:0.85rem;color:var(--neutral-gray-medium);margin-top:0.2rem;">' + (j.location ? '📍 ' + escapeHtml(j.location) : '') + ' | ' + formatDate(j.created_at) + '</div></div><span style="color:var(--primary-color);font-size:1.2rem;">→</span></div>').join('');
+      const totalPages = Math.ceil(total / 10);
+      let pagHTML = '';
+      for (let p = 1; p <= totalPages; p++) {
+        pagHTML += '<button onclick="loadStudentJobs(' + p + ')" style="margin:0 4px;padding:4px 10px;border:1px solid #ddd;border-radius:4px;background:' + (p === page ? 'var(--primary-color)' : 'white') + ';color:' + (p === page ? 'white' : '#333') + ';cursor:pointer;">' + p + '</button>';
+      }
+      document.getElementById('job-pagination').innerHTML = pagHTML;
+    } catch (e) {
+      container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--danger-color);">加载失败: ' + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  async function openJobDetail(jobId) {
+    currentJobDetailId = jobId;
+    const content = document.getElementById('job-detail-content');
+    const title = document.getElementById('job-detail-title');
+    const applyBtn = document.getElementById('job-apply-btn');
+    content.innerHTML = '加载中...';
+    title.textContent = '招聘详情';
+    document.getElementById('jobDetailModal').style.display = 'flex';
+    try {
+      const token = SessionManager.getToken();
+      const res = await fetch('/api/jobs/student/detail/' + jobId, { headers: { 'Authorization': 'Bearer ' + token } });
+      const result = await res.json();
+      if (result.code !== 200) throw new Error(result.message);
+      const j = result.data;
+      title.textContent = j.position + ' - ' + j.company_name;
+      content.innerHTML = '<div style="margin-bottom:0.8rem;"><strong>企业名称：</strong>' + escapeHtml(j.company_name) + '</div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>岗位名称：</strong>' + escapeHtml(j.position) + '</div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>薪资范围：</strong>' + escapeHtml(j.salary_range || '薪资面议') + '</div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>工作地点：</strong>' + escapeHtml(j.location || '未指定') + '</div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>岗位要求：</strong><pre style="white-space:pre-wrap;font-family:inherit;margin:0.3rem 0;background:#f9f9f9;padding:0.6rem;border-radius:4px;">' + escapeHtml(j.requirements || '无') + '</pre></div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>岗位描述：</strong><pre style="white-space:pre-wrap;font-family:inherit;margin:0.3rem 0;background:#f9f9f9;padding:0.6rem;border-radius:4px;">' + escapeHtml(j.description || '无') + '</pre></div>' +
+        '<div style="margin-bottom:0.8rem;"><strong>联系方式：</strong>' + escapeHtml(j.contact_info || '未提供') + '</div>' +
+        '<div style="color:var(--neutral-gray-medium);font-size:0.85rem;">发布时间：' + formatDate(j.created_at) + '</div>';
+      applyBtn.style.display = 'inline-block';
+    } catch (e) {
+      content.innerHTML = '加载失败: ' + escapeHtml(e.message);
+      applyBtn.style.display = 'none';
+    }
+  }
+
+  function closeJobDetail() {
+    document.getElementById('jobDetailModal').style.display = 'none';
+    currentJobDetailId = null;
+  }
+
+  async function applyJobFromDetail() {
+    if (!currentJobDetailId) return;
+    if (!confirm('确定要投递该岗位吗？')) return;
+    try {
+      const token = SessionManager.getToken();
+      const res = await fetch('/api/jobs/student/' + currentJobDetailId + '/apply', { method: 'POST', headers: { 'Authorization': 'Bearer ' + token } });
+      const result = await res.json();
+      if (result.code === 201) { alert('投递成功！'); closeJobDetail(); }
+      else alert(result.message || '投递失败');
+    } catch (e) { alert('投递失败: ' + e.message); }
+  }
+
+  async function loadMyApplications() {
+    const content = document.getElementById('my-applications-content');
+    content.innerHTML = '加载中...';
+    document.getElementById('myApplicationsModal').style.display = 'flex';
+    try {
+      const token = SessionManager.getToken();
+      const res = await fetch('/api/jobs/student/my-applications', { headers: { 'Authorization': 'Bearer ' + token } });
+      const result = await res.json();
+      if (result.code !== 200) throw new Error(result.message);
+      if (!result.data || result.data.length === 0) {
+        content.innerHTML = '<div style="text-align:center;color:var(--neutral-gray-medium);padding:2rem;">暂无投递记录</div>';
+        return;
+      }
+      const statusMap = { pending: '待处理', contacted: '已联系', hired: '已录用', rejected: '已拒绝' };
+      const statusColor = { pending: '#FF9800', contacted: '#2196F3', hired: '#4CAF50', rejected: '#e53935' };
+      content.innerHTML = result.data.map(a => '<div style="border:1px solid #eee;border-radius:8px;padding:1rem;margin-bottom:0.8rem;"><div style="font-weight:600;font-size:1.05rem;">' + escapeHtml(a.position) + '</div><div style="color:var(--neutral-gray-dark);margin-top:0.3rem;">' + escapeHtml(a.company_name) + ' | ' + escapeHtml(a.salary_range || '薪资面议') + ' | ' + escapeHtml(a.location || '') + '</div><div style="margin-top:0.5rem;"><span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:0.8rem;background:' + statusColor[a.status] + '20;color:' + statusColor[a.status] + ';">' + statusMap[a.status] + '</span><span style="color:var(--neutral-gray-medium);font-size:0.85rem;margin-left:0.8rem;">投递时间：' + formatDate(a.applied_at) + '</span></div></div>').join('');
+    } catch (e) {
+      content.innerHTML = '<div style="text-align:center;color:var(--danger-color);">加载失败: ' + escapeHtml(e.message) + '</div>';
+    }
+  }
+
+  function closeMyApplications() {
+    document.getElementById('myApplicationsModal').style.display = 'none';
+  }
+
     </script>
+
+    <!-- 招聘详情弹窗 -->
+    <div class="modal" id="jobDetailModal">
+        <div class="modal-content" style="max-width:600px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="job-detail-title">招聘详情</h3>
+                <button class="modal-close" onclick="closeJobDetail()">&times;</button>
+            </div>
+            <div style="padding:1.2rem;" id="job-detail-content">加载中...</div>
+            <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:0.8rem;padding:1rem;">
+                <button class="btn btn-secondary" onclick="closeJobDetail()">关闭</button>
+                <button class="btn btn-primary" id="job-apply-btn" onclick="applyJobFromDetail()">一键投递</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的投递弹窗 -->
+    <div class="modal" id="myApplicationsModal">
+        <div class="modal-content" style="max-width:700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">我的投递记录</h3>
+                <button class="modal-close" onclick="closeMyApplications()">&times;</button>
+            </div>
+            <div style="padding:1.2rem;max-height:60vh;overflow-y:auto;" id="my-applications-content">加载中...</div>
+            <div class="modal-footer" style="display:flex;justify-content:flex-end;padding:1rem;">
+                <button class="btn btn-secondary" onclick="closeMyApplications()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+
 </body>
 
 </html>

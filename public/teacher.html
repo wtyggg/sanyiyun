@@ -31,6 +31,11 @@
             --transition: All 0.3s ease-in-out;
         }
 
+
+        .period-btn { transition: var(--transition); }
+        .period-btn:hover { opacity:0.85; }
+        .stats-row > div { background:var(--white); border-radius:0.6rem; padding:1.2rem; text-align:center; box-shadow:var(--box-shadow); }
+
         /* 全局样式 */
         * {
             margin: 0;
@@ -1152,6 +1157,7 @@
                 </div>
             </div>
 
+
             <!-- 个人信息卡片 -->
             <div class="info-card">
                 <h3>个人基本信息</h3>
@@ -1324,6 +1330,34 @@
                 </form>
             </div>
         </div>
+
+        <!-- 投递情况页面 -->
+        <div class="page-section" id="job-applications-page">
+            <button class="back-btn" onclick="showPage('home-page')">
+                &larr; 返回首页
+            </button>
+            <h2 class="page-title">学生投递情况</h2>
+
+            <div style="display:flex;gap:0.8rem;margin-bottom:1.2rem;flex-wrap:wrap;align-items:flex-end;">
+                <div>
+                    <label style="font-size:1.2rem;color:var(--neutral-gray-dark);display:block;margin-bottom:0.3rem;">状态筛选</label>
+                    <select id="teacher-app-status" onchange="loadTeacherApplications(1)" style="padding:0.5rem;border:1px solid #ddd;border-radius:0.4rem;font-size:1.2rem;">
+                        <option value="">全部</option>
+                        <option value="pending">待处理</option>
+                        <option value="contacted">已联系</option>
+                        <option value="hired">已录用</option>
+                        <option value="rejected">已拒绝</option>
+                    </select>
+                </div>
+                <button onclick="loadTeacherApplications(1)" style="padding:0.5rem 1rem;background:var(--primary-color);color:white;border:none;border-radius:0.4rem;cursor:pointer;font-size:1.2rem;">查询</button>
+            </div>
+
+            <div id="teacher-applications-list">
+                <p style="text-align:center;color:var(--neutral-gray-medium);padding:2rem;">加载中...</p>
+            </div>
+            <div id="teacher-app-pagination" style="text-align:center;padding:1rem;"></div>
+        </div>
+
     </main>
 
 
@@ -2614,6 +2648,53 @@ document.getElementById('batchDeleteBtn').style.display = 'inline-block'; docume
                 getTeacherProfile();
             }
         };
+
+
+  // ========== 投递情况 ==========
+  let teacherAppPage = 1;
+
+  async function loadTeacherApplications(page = 1) {
+    teacherAppPage = page;
+    const status = document.getElementById('teacher-app-status')?.value || '';
+    const container = document.getElementById('teacher-applications-list');
+    const token = SessionManager.getToken();
+
+    container.innerHTML = '<p style="text-align:center;color:var(--neutral-gray-medium);padding:2rem;">加载中...</p>';
+
+    try {
+      const params = new URLSearchParams({ page, pageSize: 15 });
+      if (status) params.append('status', status);
+      const res = await fetch('/api/jobs/teacher/applications?' + params.toString(), {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      const result = await res.json();
+      if (result.code !== 200) throw new Error(result.message);
+
+      const { list, total } = result.data;
+      if (!list || list.length === 0) {
+        container.innerHTML = '<p style="text-align:center;color:var(--neutral-gray-medium);padding:2rem;">暂无投递记录</p>';
+        document.getElementById('teacher-app-pagination').innerHTML = '';
+        return;
+      }
+
+      const statusMap = { pending: '待处理', contacted: '已联系', hired: '已录用', rejected: '已拒绝' };
+      const statusColor = { pending: '#FF9800', contacted: '#2196F3', hired: '#4CAF50', rejected: '#e53935' };
+
+      container.innerHTML = list.map(a => '<div class="info-card" style="margin-bottom:1rem;"><div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.8rem;"><div style="flex:1;"><div style="font-weight:600;font-size:1.3rem;">' + escapeHtml(a.student_name) + ' <span style="font-weight:400;font-size:1.1rem;color:var(--neutral-gray-medium);">' + escapeHtml(a.student_id) + '</span></div><div style="color:var(--neutral-gray-dark);margin-top:0.2rem;">' + escapeHtml(a.major) + ' | ' + escapeHtml(a.class) + '</div><div style="margin-top:0.5rem;font-size:1.3rem;"><strong>投递岗位：</strong>' + escapeHtml(a.position) + ' @ ' + escapeHtml(a.company_name) + '</div><div style="color:var(--neutral-gray-medium);font-size:1.1rem;margin-top:0.2rem;">' + escapeHtml(a.salary_range || '薪资面议') + ' | 📍 ' + escapeHtml(a.location || '未指定') + '</div></div><div style="text-align:right;"><span style="display:inline-block;padding:0.3rem 0.8rem;border-radius:1.2rem;font-size:1.1rem;background:' + statusColor[a.status] + '20;color:' + statusColor[a.status] + ';">' + statusMap[a.status] + '</span><div style="color:var(--neutral-gray-medium);font-size:1.1rem;margin-top:0.3rem;">' + formatDateTime(a.applied_at) + '</div></div></div></div>').join('');
+
+      const totalPages = Math.ceil(total / 15);
+      let pagHTML = '';
+      for (let p = 1; p <= totalPages && p <= 10; p++) {
+        pagHTML += '<button onclick="loadTeacherApplications(' + p + ')" style="margin:0 4px;padding:4px 10px;border:1px solid #ddd;border-radius:4px;background:' + (p === page ? 'var(--primary-color)' : 'white') + ';color:' + (p === page ? 'white' : '#333') + ';cursor:pointer;">' + p + '</button>';
+      }
+      document.getElementById('teacher-app-pagination').innerHTML = pagHTML;
+    } catch (e) {
+      container.innerHTML = '<p style="text-align:center;color:var(--danger-color);">加载失败: ' + escapeHtml(e.message) + '</p>';
+    }
+  }
+
+
+
     </script>
 </body>
 
