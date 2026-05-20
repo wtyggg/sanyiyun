@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>三一职院云就业平台 - 数据统计</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --primary: #c6000b; --primary-hover: #ce120b; --primary-dark: #e60012;
+      --white: #fff; --black: #333; --gray-dark: #666; --gray-medium: #999; --gray-light: #f6f6f6;
+      --danger: #e53935; --success: #4CAF50; --warning: #FF9800; --info: #2196F3;
+      --shadow: 0 2px 8px rgba(0,0,0,0.1); --radius: 6px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 14px; line-height: 1.5; color: var(--black); background: var(--gray-light);
+    }
+    .header {
+      background: var(--primary); color: var(--white); padding: 14px 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .header h1 { font-size: 18px; }
+    .header-right { display: flex; align-items: center; gap: 16px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; transition: all 0.2s;
+    }
+    .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.3); }
+    .nav-btn.active { font-weight: bold; }
+    .user-info { font-size: 13px; opacity: 0.9; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+    .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .stat-card {
+      background: var(--white); border-radius: var(--radius); padding: 20px;
+      box-shadow: var(--shadow); text-align: center;
+    }
+    .stat-card .value { font-size: 28px; font-weight: bold; color: var(--primary); margin: 8px 0; }
+    .stat-card .label { font-size: 13px; color: var(--gray-dark); }
+    .stat-card .sub { font-size: 12px; color: var(--gray-medium); margin-top: 4px; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .chart-grid.full { grid-template-columns: 1fr; }
+    .chart-card {
+      background: var(--white); border-radius: var(--radius); padding: 16px;
+      box-shadow: var(--shadow); min-height: 350px;
+    }
+    .chart-card h3 { font-size: 15px; color: var(--black); margin-bottom: 12px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+    .chart-div { width: 100%; height: 350px; }
+    .table-container { background: var(--white); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
+    .table-container h3 { font-size: 15px; margin-bottom: 12px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { background: var(--gray-light); padding: 10px 12px; text-align: left; font-weight: 600; border-bottom: 2px solid #ddd; }
+    td { padding: 10px 12px; border-bottom: 1px solid #eee; }
+    tr:hover td { background: #fafafa; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 500;
+    }
+    .badge-success { background: #e8f5e9; color: #2e7d32; }
+    .badge-warning { background: #fff3e0; color: #e65100; }
+    .badge-danger { background: #ffebee; color: #c62828; }
+    .badge-info { background: #e3f2fd; color: #1565c0; }
+    .period-select { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .period-select select { padding: 4px 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 13px; }
+    .period-select button {
+      padding: 4px 12px; border: 1px solid var(--primary); background: white; color: var(--primary);
+      border-radius: 4px; cursor: pointer; font-size: 12px; transition: all 0.2s;
+    }
+    .period-select button.on { background: var(--primary); color: white; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .heatmap-container { background: var(--white); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    .heatmap-container h3 { font-size: 15px; margin-bottom: 12px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; }
+    #heatmapChart { width: 100%; height: 220px; }
+    .progress-bar-bg { background: #eee; border-radius: 4px; height: 8px; overflow: hidden; width: 80px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .progress-bar-fill { background: var(--primary); height: 100%; border-radius: 4px; transition: width 0.3s; }
+    @media (max-width: 768px) {
+      .chart-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+    }
+    .loading { text-align: center; padding: 40px; color: var(--gray-medium); }
+    .error { text-align: center; padding: 40px; color: var(--danger); }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>三一职院 - 数据统计报表</h1>
+  <div class="header-right">
+    <span class="user-info" id="userInfo"></span>
+    <button class="nav-btn" onclick="goBack()">返回</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Stats overview cards -->
+  <div class="stats-row" id="statsRow"></div>
+
+  <!-- Admin Section -->
+  <div class="section" id="section-admin">
+    <div class="chart-grid">
+      <div class="chart-card"><h3>全校打卡率趋势（近30天）</h3><div class="chart-div" id="chart-admin-checkin"></div></div>
+      <div class="chart-card"><h3>各专业实习覆盖率</h3><div class="chart-div" id="chart-admin-major"></div></div>
+      <div class="chart-card"><h3>资料提交完成率</h3><div class="chart-div" id="chart-admin-doc"></div></div>
+      <div class="chart-card"><h3>通知阅读率</h3><div class="chart-div" id="chart-admin-notif"></div></div>
+    </div>
+  </div>
+
+  <!-- Teacher Section -->
+  <div class="section" id="section-teacher">
+    <div class="period-select">
+      <span>统计周期：</span>
+      <button class="on" onclick="switchTeacherPeriod('day', this)">日</button>
+      <button onclick="switchTeacherPeriod('week', this)">周</button>
+      <button onclick="switchTeacherPeriod('month', this)">月</button>
+      <span style="margin-left:12px">天数：</span>
+      <select id="teacherDays" onchange="loadTeacherCheckinStats()">
+        <option value="30">30天</option><option value="60">60天</option><option value="90">90天</option>
+      </select>
+    </div>
+    <div class="chart-grid">
+      <div class="chart-card"><h3>名下学生打卡统计</h3><div class="chart-div" id="chart-teacher-checkin"></div></div>
+      <div class="chart-card"><h3>鉴定评分分布</h3><div class="chart-div" id="chart-teacher-score"></div></div>
+    </div>
+    <div class="chart-grid" style="margin-top:16px">
+      <div class="table-container"><h3>学生打卡明细</h3><div style="max-height:400px;overflow:auto"><table id="table-student-checkin"><thead><tr><th>学号</th><th>姓名</th><th>专业</th><th>班级</th><th>打卡次数</th><th>最后打卡</th></tr></thead><tbody></tbody></table></div></div>
+      <div class="table-container"><h3>资料提交进度</h3><div style="max-height:400px;overflow:auto"><table id="table-doc-progress"><thead><tr><th>学号</th><th>姓名</th><th>协议</th><th>鉴定</th><th>总结</th><th>完成率</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+  </div>
+
+  <!-- Student Section -->
+  <div class="section" id="section-student">
+    <div class="chart-grid">
+      <div class="chart-card"><h3>个人打卡日历热力图（近3个月）</h3><div class="chart-div" id="chart-student-heatmap"></div></div>
+      <div class="table-container"><h3>资料提交详情</h3><div style="max-height:360px;overflow:auto"><table id="table-student-doc"><thead><tr><th>资料类型</th><th>文件名</th><th>状态</th><th>评分</th><th>评语</th><th>提交时间</th></tr></thead><tbody></tbody></table></div></div>
+    </div>
+    <div class="table-container" style="margin-top:16px"><h3>评分与评语汇总</h3><div style="max-height:360px;overflow:auto"><table id="table-student-scores"><thead><tr><th>类型</th><th>类别</th><th>评分</th><th>评语</th><th>评分教师</th><th>时间</th></tr></thead><tbody></tbody></table></div></div>
+  </div>
+</div>
+
+<script src="js/session-manager.js"></script>
+<script>
+const TOKEN = SessionManager ? SessionManager.getToken() : localStorage.getItem("token");
+let ROLE = null;
+if (TOKEN) {
+  try {
+    const payload = JSON.parse(atob(TOKEN.split(".")[1]));
+    ROLE = payload.role;
+  } catch(e) { console.error("Token parse error:", e); }
+}
+if (!ROLE) {
+  const path = location.pathname;
+  if (path.includes("admin")) ROLE = "admin";
+  else if (path.includes("teacher")) ROLE = "teacher";
+  else ROLE = "student";
+}
+let currentTeacherPeriod = "day";
+
+document.getElementById("userInfo").textContent = ROLE ? (ROLE === "student" ? "学生端" : ROLE === "teacher" ? "教师端" : "管理员端") : "";
+
+function goBack() {
+  if (ROLE === "admin") location.href = "admin.html";
+  else if (ROLE === "teacher") location.href = "teacher.html";
+  else location.href = "student.html";
+}
+
+async function api(path) {
+  const res = await fetch("/api/statistics/" + path, { headers: { Authorization: "Bearer " + TOKEN } });
+  if (!res.ok) throw new Error(res.statusText);
+  const j = await res.json();
+  if (j.code !== 200) throw new Error(j.message || "fail");
+  return j.data;
+}
+
+function echart(id) {
+  const el = document.getElementById(id);
+  if (el._chart) el._chart.dispose();
+  const c = echarts.init(el);
+  el._chart = c;
+  return c;
+}
+
+// ===== ADMIN =====
+async function loadAdmin() {
+  try {
+    const ov = await api("admin/overview");
+    renderStats([
+      { label: "学生总数", value: ov.totalStudents },
+      { label: "教师总数", value: ov.totalTeachers },
+      { label: "打卡总数", value: ov.totalCheckins, sub: "今日 " + ov.todayCheckins },
+      { label: "资料总数", value: ov.totalDocuments },
+      { label: "实习覆盖率", value: ov.internshipCoverageRate + "%", sub: ov.studentsWithInternship + "/" + ov.totalStudents },
+      { label: "通知阅读率", value: ov.notificationReadRate + "%" }
+    ]);
+
+    // Checkin trend
+    const trend = await api("admin/checkin-trend");
+    const c1 = echart("chart-admin-checkin");
+    c1.setOption({
+      tooltip: { trigger: "axis" },
+      grid: { left: 50, right: 50, bottom: 30, top: 20 },
+      xAxis: { type: "category", data: trend.list.map(r=>r.date), axisLabel: { rotate: 30, fontSize: 10 } },
+      yAxis: [{ type: "value", name: "打卡人数" }, { type: "value", name: "打卡率(%)", max: 100 }],
+      series: [
+        { name: "打卡学生数", type: "line", data: trend.list.map(r=>r.checkinStudents), smooth: true, color: "#c6000b" },
+        { name: "打卡率", type: "line", yAxisIndex: 1, data: trend.list.map(r=>parseFloat(r.rate)), smooth: true, color: "#FF9800" }
+      ]
+    });
+
+    // Major coverage
+    const major = await api("admin/major-coverage");
+    const c2 = echart("chart-admin-major");
+    c2.setOption({
+      tooltip: { trigger: "axis" },
+      grid: { left: 120, right: 50, bottom: 30, top: 10 },
+      xAxis: { type: "value", name: "覆盖率(%)", max: 100 },
+      yAxis: { type: "category", data: major.list.map(r=>r.major).reverse(), inverse: true, axisLabel: { width: 100, overflow: "truncate" } },
+      series: [{ name: "实习覆盖率", type: "bar", data: major.list.map(r=>parseFloat(r.coverageRate)).reverse(), color: "#c6000b", label: { show: true, position: "right", formatter: "{c}%" } }]
+    });
+
+    // Doc completion
+    const doc = await api("admin/document-completion");
+    const c3 = echart("chart-admin-doc");
+    const typeMap = { agreement: "实习协议", appraisal: "实习鉴定", summary: "实习总结" };
+    c3.setOption({
+      tooltip: { trigger: "item", formatter: "{b}: {c}人 ({d}%)" },
+      series: [{
+        type: "pie", radius: ["40%", "70%"],
+        data: doc.list.map(r=>({ name: typeMap[r.type] || r.type, value: r.submittedCount })),
+        label: { formatter: "{b}\n{d}%" },
+        color: ["#c6000b", "#FF9800", "#2196F3"]
+      }]
+    });
+
+    // Notification read rate
+    const notif = await api("admin/notification-read-rate");
+    const c4 = echart("chart-admin-notif");
+    c4.setOption({
+      tooltip: { trigger: "axis" },
+      grid: { left: 50, right: 50, bottom: 30, top: 10 },
+      xAxis: { type: "category", data: notif.list.map(r=>r.title.substring(0,8)+"..."), axisLabel: { rotate: 30, fontSize: 10 } },
+      yAxis: { type: "value", name: "阅读率(%)", max: 100 },
+      series: [{ name: "阅读率", type: "bar", data: notif.list.map(r=>parseFloat(r.readRate)), color: "#c6000b", label: { show: true, position: "top", formatter: "{c}%" } }]
+    });
+  } catch(e) {
+    console.error(e);
+    document.getElementById("section-admin").innerHTML = '<div class="error">加载失败: ' + e.message + '</div>';
+  }
+}
+
+// ===== TEACHER =====
+async function loadTeacher() {
+  try {
+    const ov = await api("teacher/overview");
+    renderStats([
+      { label: "分配学生", value: ov.totalAssignedStudents },
+      { label: "打卡总数", value: ov.totalCheckins, sub: "今日 " + ov.todayCheckins },
+      { label: "资料总数", value: ov.totalDocuments },
+      { label: "已评定", value: ov.appraisedDocs }
+    ]);
+
+    await loadTeacherCheckinStats();
+    await loadTeacherScoreDist();
+    await loadTeacherStudentDetail();
+    await loadTeacherDocProgress();
+  } catch(e) {
+    console.error(e);
+    document.getElementById("section-teacher").innerHTML = '<div class="error">加载失败: ' + e.message + '</div>';
+  }
+}
+
+async function loadTeacherCheckinStats() {
+  const days = document.getElementById("teacherDays").value;
+  const stats = await api("teacher/checkin-stats?period=" + currentTeacherPeriod + "&days=" + days);
+  const c = echart("chart-teacher-checkin");
+  c.setOption({
+    tooltip: { trigger: "axis" },
+    grid: { left: 50, right: 50, bottom: 30, top: 20 },
+    xAxis: { type: "category", data: stats.list.map(r=>r.date), axisLabel: { rotate: 30, fontSize: 10 } },
+    yAxis: [{ type: "value", name: "打卡人数" }, { type: "value", name: "打卡率(%)", max: 100 }],
+    series: [
+      { name: "打卡学生数", type: "line", data: stats.list.map(r=>r.checkinStudents), smooth: true, color: "#c6000b", areaStyle: { opacity: 0.2 } },
+      { name: "打卡率", type: "line", yAxisIndex: 1, data: stats.list.map(r=>parseFloat(r.rate)), smooth: true, color: "#2196F3" }
+    ]
+  });
+}
+
+function switchTeacherPeriod(p, btn) {
+  currentTeacherPeriod = p;
+  btn.parentElement.querySelectorAll("button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  loadTeacherCheckinStats();
+}
+
+async function loadTeacherScoreDist() {
+  const data = await api("teacher/score-distribution");
+  const c = echart("chart-teacher-score");
+  const ranges = ["90-100", "80-89", "70-79", "60-69", "<60"];
+  const vals = ranges.map(r=>{ const f=data.list.find(d=>d.sr===r); return f?f.cnt:0; });
+  c.setOption({
+    tooltip: { trigger: "axis" },
+    grid: { left: 50, right: 30, bottom: 30, top: 10 },
+    xAxis: { type: "category", data: ranges },
+    yAxis: { type: "value", name: "人数" },
+    series: [{ name: "评分分布", type: "bar", data: vals, color: "#c6000b", label: { show: true, position: "top" } }]
+  });
+}
+
+async function loadTeacherStudentDetail() {
+  const data = await api("teacher/student-checkin-detail");
+  const tbody = document.querySelector("#table-student-checkin tbody");
+  tbody.innerHTML = data.map(s=>{
+    let last = s.lastCheckin ? new Date(s.lastCheckin).toLocaleDateString("zh-CN") : "-";
+    return "<tr><td>"+s.studentId+"</td><td>"+s.name+"</td><td>"+(s.major||"-")+"</td><td>"+(s.className||"-")+"</td><td>"+s.checkinCount+"</td><td>"+last+"</td></tr>";
+  }).join("");
+}
+
+async function loadTeacherDocProgress() {
+  const data = await api("teacher/document-progress");
+  const tbody = document.querySelector("#table-doc-progress tbody");
+  tbody.innerHTML = data.list.map(s=>{
+    function badge(d) {
+      if (!d) return '<span class="badge badge-warning">未提交</span>';
+      if (d.status === "approved") return '<span class="badge badge-success">已通过</span>';
+      if (d.status === "rejected") return '<span class="badge badge-danger">已驳回</span>';
+      return '<span class="badge badge-info">待审核</span>';
+    }
+    return "<tr><td>"+s.studentId+"</td><td>"+s.name+"</td><td>"+badge(s.agreement)+"</td><td>"+badge(s.appraisal)+"</td><td>"+badge(s.summary)+"</td><td><div class=\"progress-bar-bg\"><div class=\"progress-bar-fill\" style=\"width:"+s.completionRate+"%\"></div></div>"+s.completionRate+"%</td></tr>";
+  }).join("");
+}
+
+// ===== STUDENT =====
+async function loadStudent() {
+  try {
+    const ov = await api("student/overview");
+    renderStats([
+      { label: "总打卡", value: ov.totalCheckins },
+      { label: "打卡天数", value: ov.checkinDays },
+      { label: "已提交资料", value: ov.totalDocuments + "/3" },
+      { label: "平均评分", value: ov.avgScore || "-" }
+    ]);
+
+    // Heatmap
+    const heat = await api("student/checkin-heatmap");
+    const c1 = echart("chart-student-heatmap");
+    const dates = heat.map(r=>r.date);
+    const vals = heat.map(r=>r.count);
+    const maxVal = Math.max(...vals, 1);
+    c1.setOption({
+      tooltip: { trigger: "item", formatter: function(p){ return p.data[0]+"<br/>打卡: "+p.data[1]+"次"; } },
+      grid: { left: 100, right: 50, bottom: 20, top: 20 },
+      xAxis: { type: "category", data: dates, axisLabel: { rotate: 45, fontSize: 9, interval: 6 } },
+      yAxis: { type: "category", data: ["打卡次数"], axisLabel: { fontSize: 12 } },
+      visualMap: { min: 0, max: maxVal, calculable: true, orient: "horizontal", left: "center", bottom: 0, inRange: { color: ["#f6f6f6", "#f5cdcd", "#e57373", "#c6000b"] } },
+      series: [{ type: "heatmap", data: dates.map((d,i)=>[d,"打卡次数",vals[i]]), label: { show: vals.length <= 90 } }]
+    });
+
+    // Doc progress
+    const doc = await api("student/document-progress");
+    const tbody1 = document.querySelector("#table-student-doc tbody");
+    const typeMap = { agreement: "实习协议", appraisal: "实习鉴定", summary: "实习总结" };
+    const statusMap = { pending: "待审核", approved: "已通过", rejected: "已驳回" };
+    const badgeCls = { pending: "badge-info", approved: "badge-success", rejected: "badge-danger" };
+    tbody1.innerHTML = doc.docs.map(d=>{
+      return "<tr><td>"+(typeMap[d.type]||d.type)+"</td><td>"+d.fileName+"</td><td><span class=\"badge "+badgeCls[d.status]+"\">"+(statusMap[d.status]||d.status)+"</span></td><td>"+(d.score||"-")+"</td><td>"+(d.comment||"-")+"</td><td>"+(d.createdAt?new Date(d.createdAt).toLocaleDateString("zh-CN"):"-")+"</td></tr>";
+    }).join("");
+
+    // Scores summary
+    const scores = await api("student/scores-summary");
+    const tbody2 = document.querySelector("#table-student-scores tbody");
+    tbody2.innerHTML = scores.list.map(s=>{
+      return "<tr><td>"+(s.type==="document"?"资料评分":"综合评分")+"</td><td>"+s.docTypeName+"</td><td>"+s.score+"</td><td>"+(s.comment||"-")+"</td><td>"+(s.teacherName||"-")+"</td><td>"+(s.date?new Date(s.date).toLocaleDateString("zh-CN"):"-")+"</td></tr>";
+    }).join("");
+  } catch(e) {
+    console.error(e);
+    document.getElementById("section-student").innerHTML = '<div class="error">加载失败: ' + e.message + '</div>';
+  }
+}
+
+function renderStats(items) {
+  document.getElementById("statsRow").innerHTML = items.map(i=>{
+    return '<div class="stat-card"><div class="label">'+i.label+'</div><div class="value">'+i.value+'</div>'+(i.sub?'<div class="sub">'+i.sub+'</div>':'')+'</div>';
+  }).join("");
+}
+
+// Init
+(function() {
+  if (ROLE === "admin") {
+    document.getElementById("section-admin").classList.add("active");
+    loadAdmin();
+  } else if (ROLE === "teacher") {
+    document.getElementById("section-teacher").classList.add("active");
+    loadTeacher();
+  } else {
+    document.getElementById("section-student").classList.add("active");
+    loadStudent();
+  }
+})();
+
+window.addEventListener("resize", function(){
+  document.querySelectorAll(".chart-div").forEach(el=>{ if(el._chart) el._chart.resize(); });
+});
+</script>
+</body>
+</html>

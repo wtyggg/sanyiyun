@@ -1445,6 +1445,7 @@
         let selectedCheckinIds = [];
         let currentCheckins = [];
         let isBatchDeleteMode = false;
+        let teacherCalendarReady = false;
 
         // DOM 元素（将在DOM加载后初始化）
         let userInfo = null;
@@ -1711,7 +1712,8 @@
             currentPage = 1;
             document.getElementById('checkins-page-title').textContent = `${name} 的打卡记录`;
             showPage('checkins-page');
-            initTeacherCalendar();
+            if (!teacherCalendarReady) { initTeacherCalendar(); teacherCalendarReady = true; }
+            else { filteredDate = null; var fi = document.getElementById("calendarFilterInfo"); if (fi) fi.style.display = "none"; var nd = new Date(); calendarYear = nd.getFullYear(); calendarMonth = nd.getMonth(); buildTeacherCalendar(calendarYear, calendarMonth); }
             loadCheckins();
         }
 
@@ -1929,7 +1931,7 @@ document.getElementById('batchDeleteBtn').style.display = 'inline-block'; docume
             var overlay = document.getElementById('calendarOverlay');
             if (btn) btn.addEventListener('click', function(e) { e.stopPropagation(); if (popup.classList.contains('show')) closeTeacherCalendar(); else openTeacherCalendar(); });
             if (overlay) overlay.addEventListener('click', function() { closeTeacherCalendar(); });
-            document.getElementById('clearFilterBtn').addEventListener('click', function() {
+            var cfb = document.getElementById('clearFilterBtn'); if (cfb) cfb.addEventListener('click', function() {
                 filteredDate = null;
                 document.getElementById('calendarFilterInfo').style.display = 'none';
                 currentPage = 1;

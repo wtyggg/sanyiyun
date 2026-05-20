@@ -1,5 +1,4 @@
-
-# Dependencies
+﻿# Dependencies
 node_modules/
 
 # Build outputs
@@ -34,12 +33,18 @@ tmp/
 # Uploads (keep in production but not in git)
 public/uploads/*
 !public/uploads/.gitkeep
+uploads/
 
 # Testing
 coverage/
+
+# Sensitive files
+文档/密码本.txt
 
 # Misc
 *.pid
 *.seed
 *.pid.lock
-密码本.txt
+
+# OS files
+Thumbs.db

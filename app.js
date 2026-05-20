@@ -49,6 +49,7 @@ const teacherRoutes = require('./routes/teacher');
 const adminRoutes = require('./routes/admin');
 const commonRoutes = require('./routes/common');
 const companyRoutes = require('./routes/company');
+const statisticsRoutes = require('./routes/statistics');
 const avatarRoutes = require('./routes/avatar');
 const auth = require('./middlewares/auth');
 
@@ -58,6 +59,7 @@ app.use('/api/teachers', teacherRoutes);
 app.use('/api/admins', adminRoutes);
 app.use('/api', commonRoutes);
 app.use('/api/company', companyRoutes);
+app.use('/api/statistics', statisticsRoutes);
 app.use('/api/avatar', auth, avatarRoutes);
 
 // 静态文件服务 - 在API路由之后

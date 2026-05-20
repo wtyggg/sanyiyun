@@ -507,7 +507,9 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 仪表板</button>
       <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👥 学生管理</button>
+      <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-color:transparent">📊 统计报表</button>
       <button class="tab-btn" data-tab="assignment" onclick="switchTab('assignment')">📋 学生分配</button>
+      <button class="tab-btn" data-tab="companies" onclick="switchTab('companies')">🏢 企业管理</button>
       <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">📝 操作日志</button>
     </div>
 
@@ -621,6 +623,15 @@
       </div>
     </div>
 
+    <!-- Statistics Tab -->
+    <div id="tab-statistics" class="tab-content" style="display:none">
+      <div style="text-align:center;padding:60px 20px">
+        <h2 style="font-size:24px;margin-bottom:16px">📊 数据统计与可视化报表</h2>
+        <p style="color:#666;margin-bottom:24px">查看全校打卡率趋势、各专业实习覆盖率、资料提交完成率等详细统计</p>
+        <a href="statistics.html" style="display:inline-block;padding:12px 32px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius:6px;text-decoration:none;font-size:16px">进入统计报表</a>
+      </div>
+    </div>
+
     <!-- Logs Tab -->
     <div id="tab-logs" class="tab-content">
       <h2 class="page-title">操作日志</h2>
@@ -661,6 +672,54 @@
         <div class="pagination" id="logs-pagination"></div>
       </div>
     </div>
+
+    <!-- Companies Tab -->
+    <div id="tab-companies" class="tab-content">
+      <h2 class="page-title">🏢 企业管理</h2>
+
+      <!-- Filter -->
+      <div class="filter-section">
+        <div class="filter-row">
+          <div class="form-group">
+            <label>审核状态</label>
+            <select id="company-status-filter" onchange="loadCompanies(1)">
+              <option value="">全部</option>
+              <option value="pending">待审核</option>
+              <option value="approved">已通过</option>
+              <option value="rejected">已拒绝</option>
+            </select>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="loadCompanies(1)">🔄 刷新</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Companies Table -->
+      <div class="table-container">
+        <table id="companies-table">
+          <thead>
+            <tr>
+              <th>企业名称</th>
+              <th>联系人</th>
+              <th>联系电话</th>
+              <th>状态</th>
+              <th>注册时间</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="companies-tbody">
+            <tr>
+              <td colspan="6" class="loading">加载中...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="companies-pagination"></div>
+    </div>
+
   </main>
 
   <!-- Add/Edit Student Modal -->
@@ -849,7 +908,9 @@
       document.querySelectorAll('.tab-content').forEach(content => {
         content.classList.remove('active');
       });
-      document.getElementById(`tab-${tabName}`).classList.add('active');
+      const tabEl = document.getElementById(`tab-${tabName}`);
+      if (tabEl) tabEl.classList.add('active');
+      if (tabName === 'statistics') return;
 
       // Load data for the tab
       if (tabName === 'dashboard') {
@@ -858,6 +919,8 @@
         loadStudents();
       } else if (tabName === 'assignment') {
         loadAssignmentData();
+      } else if (tabName === 'companies') {
+        loadCompanies(1);
       } else if (tabName === 'logs') {
         loadLogs();
       }
@@ -1595,6 +1658,104 @@
         showToast('取消失败，请稍后重试', 'error');
       }
     }
+
+
+    // Company data state
+    let companiesCurrentPage = 1;
+
+    // Load Companies
+    async function loadCompanies(page = 1) {
+      companiesCurrentPage = page;
+      const status = document.getElementById('company-status-filter')?.value || '';
+      const tbody = document.getElementById('companies-tbody');
+      const pagination = document.getElementById('companies-pagination');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="6" class="loading">加载中...</td></tr>';
+
+      try {
+        const params = new URLSearchParams({ page, pageSize: 15 });
+        if (status) params.append('status', status);
+        const response = await fetch('/api/admins/companies?' + params.toString(), {
+          headers: { 'Authorization': 'Bearer ' + SessionManager.getToken() }
+        });
+        const data = await response.json();
+        if (data.code !== 200) throw new Error(data.error || data.message);
+
+        const { list, total } = data.data;
+        if (!list || list.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:3rem;color:#999;">暂无企业数据</td></tr>';
+          pagination.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = list.map(c => {
+          const statusMap = { pending: '待审核', approved: '已通过', rejected: '已拒绝' };
+          const statusColor = { pending: '#f0ad4e', approved: '#5cb85c', rejected: '#d9534f' };
+          const st = c.status || 'pending';
+          return '<tr>' +
+            '<td>' + (c.company_name || c.name || '-') + '</td>' +
+            '<td>' + (c.contact_name || '-') + '</td>' +
+            '<td>' + (c.contact_phone || c.phone || '-') + '</td>' +
+            '<td><span style="color:' + (statusColor[st] || '#999') + ';font-weight:600;">' + (statusMap[st] || st) + '</span></td>' +
+            '<td>' + (c.created_at ? new Date(c.created_at).toLocaleString('zh-CN') : '-') + '</td>' +
+            '<td>' + (st === 'pending'
+              ? '<button class="btn btn-primary btn-sm" onclick="reviewCompany(' + c.id + ',\'approved\')">通过</button> ' +
+                '<button class="btn btn-danger btn-sm" onclick="reviewCompany(' + c.id + ',\'rejected\')">拒绝</button>'
+              : '<span style="color:#999;">已审核</span>') +
+            '</td></tr>';
+        }).join('');
+
+        // Pagination
+        const totalPages = Math.ceil(total / 15);
+        if (totalPages <= 1) { pagination.innerHTML = ''; return; }
+        let html = '';
+        html += '<button class="pagination-btn" onclick="loadCompanies(1)"' + (page === 1 ? ' disabled' : '') + '>首页</button>';
+        html += '<button class="pagination-btn" onclick="loadCompanies(' + (page - 1) + ')"' + (page === 1 ? ' disabled' : '') + '>上一页</button>';
+        for (let i = 1; i <= totalPages; i++) {
+          if (i === 1 || i === totalPages || (i >= page - 2 && i <= page + 2)) {
+            html += '<button class="pagination-btn' + (i === page ? ' active' : '') + '" onclick="loadCompanies(' + i + ')">' + i + '</button>';
+          } else if (i === page - 3 || i === page + 3) {
+            html += '<span style="padding:0.8rem;">...</span>';
+          }
+        }
+        html += '<button class="pagination-btn" onclick="loadCompanies(' + (page + 1) + ')"' + (page === totalPages ? ' disabled' : '') + '>下一页</button>';
+        html += '<button class="pagination-btn" onclick="loadCompanies(' + totalPages + ')"' + (page === totalPages ? ' disabled' : '') + '>末页</button>';
+        pagination.innerHTML = html;
+
+      } catch (error) {
+        console.error('Load companies failed:', error);
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:3rem;color:#d9534f;">加载失败: ' + error.message + '</td></tr>';
+      }
+    }
+
+    // Review Company
+    async function reviewCompany(companyId, status) {
+      const label = status === 'approved' ? '通过' : '拒绝';
+      const remark = status === 'rejected' ? prompt('请输入拒绝原因：') : '';
+      if (status === 'rejected' && remark === null) return;
+
+      try {
+        const response = await fetch('/api/admins/companies/' + companyId + '/review', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + SessionManager.getToken()
+          },
+          body: JSON.stringify({ status, remark })
+        });
+        const data = await response.json();
+        if (data.code === 200) {
+          showToast('企业已' + label, 'success');
+          loadCompanies(companiesCurrentPage);
+        } else {
+          showToast(data.error || '审核失败', 'error');
+        }
+      } catch (error) {
+        console.error('Review company failed:', error);
+        showToast('审核失败，请稍后重试', 'error');
+      }
+    }
+
 
     // Check Login
     function checkLoginStatus() {
