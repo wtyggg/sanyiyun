@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
@@ -166,6 +166,29 @@
       color: var(--neutral-gray-dark);
     }
 
+    /* Charts */
+    .charts-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-card {
+      background: white;
+      border-radius: var(--border-radius-md);
+      box-shadow: var(--box-shadow);
+      padding: 20px;
+    }
+    .chart-card h3 {
+      font-size: 16px;
+      color: #333;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .chart-card canvas {
+      max-height: 300px;
+    }
     /* Filter Section */
     .filter-section {
       background: white;
@@ -537,6 +560,7 @@
       color: var(--neutral-gray-dark);
     }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 </head>
 
 <body>
@@ -557,7 +581,6 @@
     <div class="tabs">
       <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">📊 仪表板</button>
       <button class="tab-btn" data-tab="students" onclick="switchTab('students')">👥 学生管理</button>
-      <button class="tab-btn" data-tab="statistics" onclick="switchTab('statistics')" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-color:transparent">📊 统计报表</button>
       <button class="tab-btn" data-tab="assignment" onclick="switchTab('assignment')">📋 学生分配</button>
       <button class="tab-btn" data-tab="companies" onclick="switchTab('companies')">🏢 企业管理</button>
       <button class="tab-btn" data-tab="jobs" onclick="switchTab('jobs')">💼 招聘管理</button>
@@ -585,8 +608,25 @@
           <div class="stat-label">实习资料</div>
         </div>
       </div>
-    </div>
+      <!-- 打卡趋势图 -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>📈 打卡趋势（近30天）</h3>
+          <canvas id="checkin-trend-chart"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>🎯 各专业实习覆盖率</h3>
+          <canvas id="major-coverage-chart"></canvas>
+        </div>
+      </div>
+      <div class="charts-row">
+        <div class="chart-card">
+          <h3>📄 资料提交完成率</h3>
+          <canvas id="document-completion-chart"></canvas>
+        </div>
+      </div>
 
+    </div>
     <!-- Students Tab -->
     <div id="tab-students" class="tab-content">
       <h2 class="page-title">学生管理</h2>
@@ -671,15 +711,6 @@
             </tr>
           </tbody>
         </table>
-      </div>
-    </div>
-
-    <!-- Statistics Tab -->
-    <div id="tab-statistics" class="tab-content" style="display:none">
-      <div style="text-align:center;padding:60px 20px">
-        <h2 style="font-size:24px;margin-bottom:16px">📊 数据统计与可视化报表</h2>
-        <p style="color:#666;margin-bottom:24px">查看全校打卡率趋势、各专业实习覆盖率、资料提交完成率等详细统计</p>
-        <a href="statistics.html" style="display:inline-block;padding:12px 32px;background:linear-gradient(135deg,#667eea,#764ba2);color:white;border-radius:6px;text-decoration:none;font-size:16px">进入统计报表</a>
       </div>
     </div>
 
@@ -1094,11 +1125,11 @@
       });
       const tabEl = document.getElementById(`tab-${tabName}`);
       if (tabEl) tabEl.classList.add('active');
-      if (tabName === 'statistics') return;
 
       // Load data for the tab
       if (tabName === 'dashboard') {
         loadDashboard();
+        loadCharts();
       } else if (tabName === 'students') {
         loadStudents();
       } else if (tabName === 'assignment') {
@@ -1130,6 +1161,148 @@
       }
     }
 
+
+    // ==================== 图表功能 ====================
+    let chartInstances = {};
+
+    function destroyChart(key) {
+      if (chartInstances[key]) {
+        chartInstances[key].destroy();
+        delete chartInstances[key];
+      }
+    }
+
+    async function loadCharts() {
+      try {
+        const token = SessionManager.getToken();
+        const headers = { 'Authorization': `Bearer ${token}` };
+
+        // 打卡趋势图
+        const trendRes = await fetch('/api/statistics/admin/checkin-trend?days=30', { headers });
+        const trendData = await trendRes.json();
+        if (trendData.code === 200 && trendData.data.list.length > 0) {
+          renderCheckinTrendChart(trendData.data.list);
+        }
+
+        // 专业覆盖率图
+        const majorRes = await fetch('/api/statistics/admin/major-coverage', { headers });
+        const majorData = await majorRes.json();
+        if (majorData.code === 200 && majorData.data.list.length > 0) {
+          renderMajorCoverageChart(majorData.data.list);
+        }
+
+        // 资料完成率图
+        const docRes = await fetch('/api/statistics/admin/document-completion', { headers });
+        const docData = await docRes.json();
+        if (docData.code === 200 && docData.data.list.length > 0) {
+          renderDocumentCompletionChart(docData.data.list);
+        }
+      } catch (error) {
+        console.error('Load charts failed:', error);
+      }
+    }
+
+    function renderCheckinTrendChart(data) {
+      destroyChart('checkin-trend');
+      const ctx = document.getElementById('checkin-trend-chart');
+      if (!ctx) return;
+      chartInstances['checkin-trend'] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.map(d => d.date),
+          datasets: [{
+            label: '打卡率 (%)',
+            data: data.map(d => parseFloat(d.rate)),
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            fill: true,
+            tension: 0.3,
+            pointRadius: 2,
+            pointHoverRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMajorCoverageChart(data) {
+      destroyChart('major-coverage');
+      const ctx = document.getElementById('major-coverage-chart');
+      if (!ctx) return;
+      const colors = ['#667eea','#764ba2','#f093fb','#4facfe','#43e97b','#fa709a','#fee140','#30cfd0','#a8edea','#fed6e3'];
+      chartInstances['major-coverage'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(d => d.major),
+          datasets: [{
+            label: '实习覆盖率 (%)',
+            data: data.map(d => parseFloat(d.coverageRate)),
+            backgroundColor: data.map((_, i) => colors[i % colors.length]),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDocumentCompletionChart(data) {
+      destroyChart('document-completion');
+      const ctx = document.getElementById('document-completion-chart');
+      if (!ctx) return;
+      const typeNames = { agreement: '实习协议', appraisal: '实习鉴定', summary: '实习总结' };
+      chartInstances['document-completion'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(d => typeNames[d.type] || d.type),
+          datasets: [{
+            label: '完成率 (%)',
+            data: data.map(d => parseFloat(d.completionRate)),
+            backgroundColor: ['#667eea', '#764ba2', '#43e97b'],
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: { callback: v => v + '%' }
+            }
+          }
+        }
+      });
+    }
     // Load Students
     async function loadStudents(page = 1) {
       studentsCurrentPage = page;
@@ -2170,6 +2343,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       if (checkLoginStatus()) {
         loadDashboard();
+        loadCharts();
         
         // Add filter change listener
         const filterSelect = document.getElementById('assign-teacher-select');
