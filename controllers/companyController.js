@@ -183,4 +183,58 @@ const updateApplication = async (req, res) => {
   }
 };
 
-module.exports = { getProfile, updateProfile, getStudents, evaluateStudent, getEvaluations, postJob, getJobs, updateJob, getApplications, updateApplication };
+
+// 企业发布通知
+const publishNotification = async (req, res) => {
+  try {
+    const { userId } = req.user;
+    const { title, content } = req.body;
+
+    if (!title || !content) {
+      return res.status(400).json({ code: 400, message: "缺少必要参数", error: "标题和内容为必填" });
+    }
+
+    // 获取企业信息
+    const [cu] = await pool.promise().query("SELECT c.name as companyName FROM company_users cu JOIN companies c ON cu.company_id = c.id WHERE cu.user_id = ?", [userId]);
+    if (cu.length === 0) return res.status(403).json({ code: 403, message: "未关联企业" });
+
+    const connection = await pool.promise().getConnection();
+    try {
+      await connection.beginTransaction();
+
+      // 发布通知（类型为企业通知）
+      const [result] = await connection.query(
+        "INSERT INTO notifications (title, content, type, publisher_id) VALUES (?, ?, ?, ?)",
+        [title, content, "company", userId]
+      );
+      const notificationId = result.insertId;
+
+      // 发送给所有学生
+      const [students] = await connection.query("SELECT user_id FROM students");
+      for (const student of students) {
+        await connection.query(
+          "INSERT INTO user_notifications (user_id, notification_id) VALUES (?, ?)",
+          [student.user_id, notificationId]
+        );
+      }
+
+      await connection.commit();
+
+      res.status(200).json({
+        code: 200,
+        message: "发布成功",
+        data: { notificationId: notificationId.toString(), title, content, type: "company" }
+      });
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
+  } catch (error) {
+    console.error("企业发布通知失败:", error);
+    res.status(500).json({ code: 500, message: "发布失败", error: error.message });
+  }
+};
+
+module.exports = { getProfile, updateProfile, getStudents, evaluateStudent, getEvaluations, postJob, getJobs, updateJob, getApplications, updateApplication, publishNotification };

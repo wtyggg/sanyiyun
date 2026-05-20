@@ -88,4 +88,7 @@ router.put('/jobs/:jobId', companyController.updateJob);
 router.get('/jobs/:jobId/applications', companyController.getApplications);
 router.put('/applications/:applicationId', companyController.updateApplication);
 
+// 企业发布通知
+router.post('/notifications', companyController.publishNotification);
+
 module.exports = router;

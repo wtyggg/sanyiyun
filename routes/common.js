@@ -7,60 +7,23 @@ const pool = require('../config/db');
 router.get('/notifications', auth, async (req, res) => {
   try {
     const { userId } = req.user;
-    const { page = 1, pageSize = 10 } = req.query;
-
-    // 计算偏移量
+    const { page = 1, pageSize = 10, type } = req.query;
     const offset = (page - 1) * pageSize;
-
-    // 获取通知列表
+    let whereClause = 'WHERE un.user_id = ?';
+    let whereParams = [userId];
+    if (type) { whereClause += ' AND n.type = ?'; whereParams.push(type); }
     const [notifications] = await pool.promise().query(
-      `
-        SELECT n.id, n.title, n.content, n.type, n.publish_time, un.status
-        FROM notifications n
-        JOIN user_notifications un ON n.id = un.notification_id
-        WHERE un.user_id = ?
-        ORDER BY n.publish_time DESC
-        LIMIT ? OFFSET ?
-      `,
-      [userId, parseInt(pageSize), offset]
+      `SELECT n.id, n.title, n.content, n.type, n.publish_time, un.status FROM notifications n JOIN user_notifications un ON n.id = un.notification_id ${whereClause} ORDER BY n.publish_time DESC LIMIT ? OFFSET ?`,
+      [...whereParams, parseInt(pageSize), offset]
     );
-
-    // 获取总记录数
     const [totalResult] = await pool.promise().query(
-      'SELECT COUNT(*) as total FROM user_notifications WHERE user_id = ?',
-      [userId]
+      `SELECT COUNT(*) as total FROM user_notifications un JOIN notifications n ON un.notification_id = n.id ${whereClause}`,
+      whereParams
     );
-
     const total = totalResult[0].total;
-
-    // 格式化数据
-    const list = notifications.map(notification => ({
-      notificationId: notification.id.toString(),
-      title: notification.title,
-      content: notification.content,
-      type: notification.type,
-      publishTime: notification.publish_time,
-      status: notification.status
-    }));
-
-    res.status(200).json({
-      code: 200,
-      message: '获取成功',
-      data: {
-        list,
-        total,
-        page: parseInt(page),
-        pageSize: parseInt(pageSize)
-      }
-    });
-  } catch (error) {
-    console.error('获取通知列表失败:', error);
-    res.status(500).json({
-      code: 500,
-      message: '获取失败',
-      error: error.message
-    });
-  }
+    const list = notifications.map(n => ({ notificationId: n.id.toString(), title: n.title, content: n.content, type: n.type, publishTime: n.publish_time, status: n.status }));
+    res.status(200).json({ code: 200, message: '获取成功', data: { list, total, page: parseInt(page), pageSize: parseInt(pageSize) } });
+  } catch (error) { console.error('获取通知列表失败:', error); res.status(500).json({ code: 500, message: '获取失败', error: error.message }); }
 });
 
 // 标记通知已读

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
@@ -378,6 +378,21 @@
             color: #ffa500;
         }
 
+        
+        .tag-info { background-color: rgba(33,150,243,0.1); color: #2196F3; }
+        .tag-unread { background-color: #c6000b; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+        .notif-filters { display: flex; gap: 8px; padding: 10px 16px; background: var(--white); flex-wrap: wrap; border-bottom: 1px solid var(--disabled-gray); }
+        .notif-filter-btn { padding: 6px 14px; border: 1px solid #ddd; border-radius: 20px; background: var(--white); cursor: pointer; font-size: 13px; transition: var(--transition); }
+        .notif-filter-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+        .notif-filter-btn.active { background: var(--primary-color); color: var(--white); border-color: var(--primary-color); }
+        .notif-badge { background: rgba(198,0,11,0.1); color: var(--primary-color); padding: 4px 12px; border-radius: 12px; font-size: 13px; font-weight: 500; }
+        .list-item.unread { border-left: 3px solid var(--primary-color); background: rgba(198,0,11,0.02); }
+        .list-item.read { opacity: 0.75; }
+        .notif-content-preview { font-size: 13px; color: var(--neutral-gray-medium); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 400px; }
+        .notif-modal-content { padding: 20px 24px; }
+        .notif-modal-content h4 { font-size: 18px; margin-bottom: 12px; color: #333; }
+        .notif-modal-content .meta { font-size: 13px; color: var(--neutral-gray-medium); margin-bottom: 16px; }
+        .notif-modal-content .body { font-size: 15px; line-height: 1.8; color: #444; white-space: pre-wrap; }
         /* 打卡区域 */
         .checkin-section {
             text-align: center;
@@ -789,30 +804,24 @@
 
         <!-- 通知列表 -->
         <div class="list" id="notifications-section">
-            <div class="list-header">最新通知</div>
-            <div class="list-item">
-                <div class="list-item-title">
-                    <span class="tag tag-primary">学校通知</span>
-                    关于2023届毕业生实习安排的通知
-                </div>
-                <div class="list-item-meta">2023-06-10 10:00</div>
+            <div class="list-header" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                <span>📢 通知公告</span>
+                <span class="notif-badge" id="unread-badge" style="display:none;">0条未读</span>
             </div>
-            <div class="list-item">
-                <div class="list-item-title">
-                    <span class="tag tag-warning">招聘信息</span>
-                    三一集团2023年实习生招聘启事
-                </div>
-                <div class="list-item-meta">2023-06-05 14:30</div>
+            <div class="notif-filters">
+                <button type="button" class="notif-filter-btn active" data-type="all" onclick="filterNotifications('all')">全部</button>
+                <button type="button" class="notif-filter-btn" data-type="school" onclick="filterNotifications('school')">🏫 学校通知</button>
+                <button type="button" class="notif-filter-btn" data-type="company" onclick="filterNotifications('company')">🏢 企业通知</button>
+                <button type="button" class="notif-filter-btn" data-type="system" onclick="filterNotifications('system')">⚙️ 系统通知</button>
             </div>
-            <div class="list-item">
-                <div class="list-item-title">
-                    <span class="tag tag-primary">系统通知</span>
-                    平台功能更新说明
-                </div>
-                <div class="list-item-meta">2023-06-01 09:00</div>
+            <div id="notif-list-container">
+                <div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">加载中...</div>
             </div>
+            <div id="notif-pagination" style="text-align:center;padding:1rem;"></div>
         </div>
+
             <!-- 招聘信息 -->
+
         <div class="list" id="job-section" style="display:none;margin-top:2rem;">
             <div class="list-header">招聘信息</div>
             <div style="padding:1rem;display:flex;gap:0.8rem;flex-wrap:wrap;background:var(--white);border-radius:var(--border-radius-md);margin-bottom:1rem;">
@@ -939,6 +948,146 @@
                 if (!this.hasAttribute('data-dismiss')) simulateLoading(this);
             });
         });
+
+
+    // ========== 通知公告功能 ==========
+    let notifPage = 1;
+    let notifFilter = "all";
+    let currentNotifDetailId = null;
+
+    // 筛选通知
+    function filterNotifications(type) {
+        notifFilter = type;
+        notifPage = 1;
+        document.querySelectorAll(".notif-filter-btn").forEach(function(btn) {
+            btn.classList.toggle("active", btn.dataset.type === type);
+        });
+        var scrollY = window.scrollY || window.pageYOffset;
+        loadNotifications().then(function() { window.scrollTo(0, scrollY); });
+    }
+
+    // 加载通知列表
+    async function loadNotifications(page) {
+        if (page) notifPage = page;
+        var container = document.getElementById("notif-list-container");
+        var token = SessionManager.getToken();
+        var scrollY = window.scrollY || window.pageYOffset;
+        container.style.minHeight = container.offsetHeight + "px";
+        container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">加载中...</div>';
+        try {
+            var params = "page=" + notifPage + "&pageSize=10";
+            if (notifFilter !== "all") params += "&type=" + notifFilter;
+            var res = await fetch("/api/notifications?" + params, { headers: { "Authorization": "Bearer " + token } });
+            var result = await res.json();
+            if (result.code !== 200) throw new Error(result.message);
+            var list = result.data.list;
+            var total = result.data.total;
+            var typeNames = { school: "学校通知", company: "企业通知", system: "系统通知", all: "全校通知", student: "学生通知", teacher: "教师通知" };
+            var typeTags = { school: "tag-primary", company: "tag-info", system: "tag-warning", all: "tag-primary", student: "tag-primary", teacher: "tag-success" };
+            if (!list || list.length === 0) {
+                container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">暂无通知</div>';
+                document.getElementById("notif-pagination").innerHTML = "";
+                updateUnreadBadge(0);
+                container.style.minHeight = "";
+                return;
+            }
+            var unreadCount = 0;
+            var html = "";
+            list.forEach(function(n) {
+                var isUnread = n.status !== "read";
+                if (isUnread) unreadCount++;
+                var rowClass = isUnread ? "unread" : "read";
+                var typeName = typeNames[n.type] || n.type;
+                var tagClass = typeTags[n.type] || "tag-primary";
+                var preview = (n.content || "").substring(0, 60);
+                html += '<div class="list-item ' + rowClass + '" onclick="openNotifDetail(\'' + n.notificationId + '\')" style="cursor:pointer;">';
+                html += '<div class="list-item-title"><span class="tag ' + tagClass + '">' + typeName + '</span>' + (isUnread ? '<span class="tag-unread">未读</span>' : "") + ' ' + escapeHtml(n.title) + '</div>';
+                html += '<div class="notif-content-preview">' + escapeHtml(preview) + (n.content && n.content.length > 60 ? "..." : "") + '</div>';
+                html += '<div class="list-item-meta">' + formatDate(n.publishTime) + '</div>';
+                html += '</div>';
+            });
+            container.innerHTML = html;
+            container.style.minHeight = "";
+            updateUnreadBadge(unreadCount);
+            var totalPages = Math.ceil(total / 10);
+            var pagHTML = "";
+            for (var p = 1; p <= totalPages; p++) {
+                pagHTML += '<button type="button" onclick="loadNotifications(' + p + ')" style="margin:4px;padding:6px 12px;border:1px solid #ddd;border-radius:4px;background:' + (p === notifPage ? "var(--primary-color)" : "white") + ';color:' + (p === notifPage ? "white" : "#333") + ';cursor:pointer;">' + p + '</button>';
+            }
+            document.getElementById("notif-pagination").innerHTML = pagHTML;
+            window.scrollTo(0, scrollY);
+        } catch (error) {
+            console.error("Load notifications failed:", error);
+            container.innerHTML = '<div class="list-item" style="text-align:center;color:var(--neutral-gray-medium);">加载失败，请重试</div>';
+            container.style.minHeight = "";
+        }
+    }
+
+    function updateUnreadBadge(count) {
+        var badge = document.getElementById("unread-badge");
+        if (!badge) return;
+        if (count > 0) {
+            badge.style.display = "inline-block";
+            badge.textContent = count + "条未读";
+        } else {
+            badge.style.display = "none";
+        }
+    }
+
+    // 打开通知详情
+    async function openNotifDetail(notifId) {
+        currentNotifDetailId = notifId;
+        var token = SessionManager.getToken();
+        var modal = document.getElementById("notifDetailModal");
+        var content = document.getElementById("notif-detail-content");
+        var title = document.getElementById("notif-detail-title");
+        var markBtn = document.getElementById("notif-mark-read-btn");
+        modal.classList.add("show");
+        content.innerHTML = "加载中...";
+        try {
+            var res = await fetch("/api/notifications?page=1&pageSize=100", { headers: { "Authorization": "Bearer " + token } });
+            var result = await res.json();
+            if (result.code !== 200) throw new Error(result.message);
+            var notif = result.data.list.find(function(n) { return n.notificationId === notifId; });
+            if (!notif) { content.innerHTML = "通知不存在"; return; }
+            var typeNames = { school: "学校通知", company: "企业通知", system: "系统通知", all: "全校通知", student: "学生通知", teacher: "教师通知" };
+            title.textContent = (typeNames[notif.type] || notif.type) + " - " + notif.title;
+            markBtn.style.display = notif.status === "read" ? "none" : "inline-block";
+            content.innerHTML = '<div class="meta">发布时间：' + formatDate(notif.publishTime) + ' | 状态：' + (notif.status === "read" ? "已读" : "未读") + '</div><div class="body">' + escapeHtml(notif.content || "暂无内容") + '</div>';
+        } catch (error) {
+            content.innerHTML = "加载详情失败";
+        }
+    }
+
+    function closeNotifDetail() {
+        document.getElementById("notifDetailModal").classList.remove("show");
+        currentNotifDetailId = null;
+    }
+
+    // 标记已读
+    async function markNotifRead(notifId) {
+        var token = SessionManager.getToken();
+        try {
+            await fetch("/api/notifications/" + notifId + "/read", {
+                method: "PUT",
+                headers: { "Authorization": "Bearer " + token }
+            });
+            loadNotifications();
+        } catch (error) {
+            console.error("Mark read failed:", error);
+        }
+    }
+
+    function markNotifReadFromDetail() {
+        if (currentNotifDetailId) markNotifRead(currentNotifDetailId);
+    }
+
+    // 初始化加载通知（在登录状态确认后）
+    document.addEventListener("DOMContentLoaded", function() {
+        if (checkLoginStatus()) {
+            loadNotifications();
+        }
+    });
 
         window.onload = checkLoginStatus;
 
@@ -1099,6 +1248,22 @@
         </div>
     </div>
 
+
+
+    <!-- 通知详情弹窗 -->
+    <div class="modal" id="notifDetailModal">
+        <div class="modal-content" style="max-width:550px;">
+            <div class="modal-header">
+                <h3 class="modal-title" id="notif-detail-title">通知详情</h3>
+                <button type="button" class="modal-close" onclick="closeNotifDetail()">&times;</button>
+            </div>
+            <div class="notif-modal-content" id="notif-detail-content">加载中...</div>
+            <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:0.8rem;padding:1rem;">
+                <button type="button" class="btn btn-secondary" onclick="closeNotifDetail()">关闭</button>
+                <button type="button" class="btn btn-primary" id="notif-mark-read-btn" onclick="markNotifReadFromDetail()">标记已读</button>
+            </div>
+        </div>
+    </div>
 
 </body>
 
